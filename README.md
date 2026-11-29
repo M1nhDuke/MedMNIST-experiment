@@ -1,6 +1,6 @@
 # med-mnist-projects
 
-Five [MONAI](https://monai.io/) models are trained from scratch on all 18 [MedMNIST v2](https://medmnist.com/) datasets: 12 2D and 6 3D, at 28 px, with 3 seeds each. The models are ResNet18, DenseNet121, EfficientNet-B0, a small ViT and a custom U-Net. Each dataset is a small project in its own folder under [`projects/`](projects). All of them share one core, [`medmnist_core/`](medmnist_core). A LaTeX report compares how each model behaves on each dataset: [`report/report.pdf`](report/report.pdf).
+Four [MONAI](https://monai.io/) models are trained from scratch on all 18 [MedMNIST v2](https://medmnist.com/) datasets: 12 2D and 6 3D, at 28 px, with 3 seeds each. The models are ResNet18, EfficientNet-B0, a small ViT and a custom U-Net. Each dataset is a small project in its own folder under [`projects/`](projects). All of them share one core, [`medmnist_core/`](medmnist_core). A LaTeX report compares how each model behaves on each dataset: [`report/report.pdf`](report/report.pdf).
 
 ## Results
 
@@ -12,7 +12,7 @@ Not run yet.
 
 ```
 projects/<dataset>/   train.py (dataset flag + epoch count), README.md, results/<model>_seed<k>/
-medmnist_core/        models.py (the five models), train.py (data, training loop, evaluation)
+medmnist_core/        models.py (the four models), train.py (data, training loop, evaluation)
 report/               report.tex, make_report.py, report.pdf
 run_all.py            runs every project seed by seed; resumes after an interruption
 run_next.py           runs only the next unfinished run, then stops
@@ -28,7 +28,7 @@ You need [uv](https://docs.astral.sh/uv/), an NVIDIA GPU, and a LaTeX distributi
 ```bash
 uv sync
 uv run pytest                         # builds every model in 2D and 3D, runs one training step
-uv run python run_all.py              # all 270 runs; datasets download to data/ on first use
+uv run python run_all.py              # all 216 runs; datasets download to data/ on first use
 uv run python report/make_report.py   # results.csv, tables, figures, READMEs
 cd report && latexmk -pdf report.tex
 ```
@@ -39,7 +39,7 @@ To run a single dataset, model and seed: `uv run python projects/pathmnist/train
 
 Every model and dataset uses the same recipe:
 
-- Adam (lr 1e-3), batch size 128 for 2D and 16 for 3D (the paper uses 32 for 3D, but 3D DenseNet121 needs more than 8 GB at 32), lr ×0.1 at 50% and 75% of training.
+- Adam (lr 1e-3), batch size 128 for 2D and 32 for 3D (as in the MedMNIST v2 paper), lr ×0.1 at 50% and 75% of training.
 - bf16 autocast, no augmentation.
 - 100 epochs, or 30 for the four datasets with more than 50k training images.
 

@@ -1,4 +1,4 @@
-"""DermaMNIST: train the 5 MONAI models on dermamnist with 3 seeds.
+"""DermaMNIST: train the 4 MONAI models on dermamnist with 3 seeds.
 
     uv run python projects/dermamnist/train.py                # everything
     uv run python projects/dermamnist/train.py --models unet --seeds 0

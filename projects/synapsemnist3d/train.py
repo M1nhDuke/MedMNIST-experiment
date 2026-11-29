@@ -1,4 +1,4 @@
-"""SynapseMNIST3D: train the 5 MONAI models on synapsemnist3d with 3 seeds.
+"""SynapseMNIST3D: train the 4 MONAI models on synapsemnist3d with 3 seeds.
 
     uv run python projects/synapsemnist3d/train.py                # everything
     uv run python projects/synapsemnist3d/train.py --models unet --seeds 0

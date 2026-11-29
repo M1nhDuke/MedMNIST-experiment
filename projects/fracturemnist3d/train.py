@@ -1,4 +1,4 @@
-"""FractureMNIST3D: train the 5 MONAI models on fracturemnist3d with 3 seeds.
+"""FractureMNIST3D: train the 4 MONAI models on fracturemnist3d with 3 seeds.
 
     uv run python projects/fracturemnist3d/train.py                # everything
     uv run python projects/fracturemnist3d/train.py --models unet --seeds 0

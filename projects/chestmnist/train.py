@@ -1,4 +1,4 @@
-"""ChestMNIST: train the 5 MONAI models on chestmnist with 3 seeds.
+"""ChestMNIST: train the 4 MONAI models on chestmnist with 3 seeds.
 
     uv run python projects/chestmnist/train.py                # everything
     uv run python projects/chestmnist/train.py --models unet --seeds 0

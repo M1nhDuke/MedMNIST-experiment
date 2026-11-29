@@ -1,4 +1,4 @@
-"""BloodMNIST: train the 5 MONAI models on bloodmnist with 3 seeds.
+"""BloodMNIST: train the 4 MONAI models on bloodmnist with 3 seeds.
 
     uv run python projects/bloodmnist/train.py                # everything
     uv run python projects/bloodmnist/train.py --models unet --seeds 0

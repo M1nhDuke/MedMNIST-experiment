@@ -1,4 +1,4 @@
-"""OrganAMNIST: train the 5 MONAI models on organamnist with 3 seeds.
+"""OrganAMNIST: train the 4 MONAI models on organamnist with 3 seeds.
 
     uv run python projects/organamnist/train.py                # everything
     uv run python projects/organamnist/train.py --models unet --seeds 0

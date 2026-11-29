@@ -1,4 +1,4 @@
-"""OrganMNIST3D: train the 5 MONAI models on organmnist3d with 3 seeds.
+"""OrganMNIST3D: train the 4 MONAI models on organmnist3d with 3 seeds.
 
     uv run python projects/organmnist3d/train.py                # everything
     uv run python projects/organmnist3d/train.py --models unet --seeds 0

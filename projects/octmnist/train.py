@@ -1,4 +1,4 @@
-"""OCTMNIST: train the 5 MONAI models on octmnist with 3 seeds.
+"""OCTMNIST: train the 4 MONAI models on octmnist with 3 seeds.
 
     uv run python projects/octmnist/train.py                # everything
     uv run python projects/octmnist/train.py --models unet --seeds 0

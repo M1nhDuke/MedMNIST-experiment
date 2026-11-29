@@ -1,4 +1,4 @@
-"""OrganCMNIST: train the 5 MONAI models on organcmnist with 3 seeds.
+"""OrganCMNIST: train the 4 MONAI models on organcmnist with 3 seeds.
 
     uv run python projects/organcmnist/train.py                # everything
     uv run python projects/organcmnist/train.py --models unet --seeds 0

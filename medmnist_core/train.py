@@ -18,7 +18,7 @@ from .models import MODELS, build
 
 DATA_ROOT = Path(__file__).resolve().parent.parent / "data"
 SIZE = 28
-BATCH = {2: 128, 3: 16}  # by spatial dims; the paper uses 32 for 3D, but 3D DenseNet121 needs >8 GB at 32
+BATCH = {2: 128, 3: 32}  # by spatial dims, as in the MedMNIST v2 paper
 set_track_meta(False)  # plain tensors out of MONAI transforms; we need no metadata
 
 

@@ -1,14 +1,13 @@
-"""The five MONAI models, each buildable in 2D or 3D and adapted for 28 px inputs."""
+"""The four MONAI models, each buildable in 2D or 3D and adapted for 28 px inputs."""
 from functools import partial
 
 import torch
 import torch.nn.functional as F
-from monai.networks.nets import ViT, DenseNet121, EfficientNetBN, resnet18
+from monai.networks.nets import ViT, EfficientNetBN, resnet18
 from monai.networks.blocks import ResidualUnit
-from monai.networks.layers import Conv
 from torch import nn
 
-MODELS = ("resnet18", "densenet121", "efficientnet_b0", "vit", "unet")
+MODELS = ("resnet18", "efficientnet_b0", "vit", "unet")
 
 
 class UNetClassifier(nn.Module):
@@ -48,15 +47,9 @@ class _ViTLogits(nn.Module):
 
 def build(name, spatial_dims, in_channels, num_classes, img_size=28):
     sd, c, k = spatial_dims, in_channels, num_classes
-    conv = Conv[Conv.CONV, sd]
     if name == "resnet18":
         return resnet18(spatial_dims=sd, n_input_channels=c, num_classes=k,
                         conv1_t_size=3, conv1_t_stride=1, no_max_pool=True)
-    if name == "densenet121":
-        m = DenseNet121(spatial_dims=sd, in_channels=c, out_channels=k)
-        m.features.conv0 = conv(c, 64, kernel_size=3, stride=1, padding=1, bias=False)
-        m.features.pool0 = nn.Identity()
-        return m
     if name == "efficientnet_b0":
         m = EfficientNetBN("efficientnet-b0", pretrained=False, spatial_dims=sd, in_channels=c, num_classes=k)
         m._conv_stem.stride = (1,) * sd

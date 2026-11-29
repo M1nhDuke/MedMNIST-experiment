@@ -1,4 +1,4 @@
-"""BreastMNIST: train the 5 MONAI models on breastmnist with 3 seeds.
+"""BreastMNIST: train the 4 MONAI models on breastmnist with 3 seeds.
 
     uv run python projects/breastmnist/train.py                # everything
     uv run python projects/breastmnist/train.py --models unet --seeds 0

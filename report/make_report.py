@@ -19,11 +19,11 @@ import matplotlib.pyplot as plt  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 REPORT = ROOT / "report"
 FLAGS = [f for f in INFO if (ROOT / "projects" / f).is_dir()]  # medmnist order: 12 2D, then 6 3D
-NAME = {"resnet18": "ResNet18", "densenet121": "DenseNet121", "efficientnet_b0": "EfficientNet-B0",
+NAME = {"resnet18": "ResNet18", "efficientnet_b0": "EfficientNet-B0",
         "vit": "ViT", "unet": "U-Net (ours)"}
-COLOR = {"resnet18": "#257de0", "densenet121": "#f47230", "efficientnet_b0": "#00b894", "vit": "#f2a600",
-         "unet": "#ee7fac"}  # validated categorical slots 1-5 (dataviz validate_palette.js, light)
-MARKER = {"resnet18": "o", "densenet121": "s", "efficientnet_b0": "D", "vit": "^", "unet": "v"}
+COLOR = {"resnet18": "#257de0", "efficientnet_b0": "#00b894", "vit": "#f2a600",
+         "unet": "#ee7fac"}  # validated categorical slots 1, 3-5 (dataviz validate_palette.js, light)
+MARKER = {"resnet18": "o", "efficientnet_b0": "D", "vit": "^", "unet": "v"}
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 MODALITY = {"pathmnist": "Colon pathology", "chestmnist": "Chest X-ray", "dermamnist": "Dermatoscope",
             "octmnist": "Retinal OCT", "pneumoniamnist": "Chest X-ray", "retinamnist": "Fundus camera",
@@ -117,7 +117,7 @@ def count(m):
 
 
 def model_table():
-    stem = {"resnet18": r"$3\times3$ stride-1 conv, no max-pool", "densenet121": r"$3\times3$ stride-1 conv, no pool",
+    stem = {"resnet18": r"$3\times3$ stride-1 conv, no max-pool",
             "efficientnet_b0": "stride-1 stem conv", "vit": r"$4\times4$ patches (49 / 343 tokens)",
             "unet": "--"}
     out = [r"\begin{tabular}{llrr}", r"\toprule", r"Model & 28\,px adaptation & Params 2D & Params 3D \\", r"\midrule"]
@@ -278,7 +278,7 @@ def project_readme(flag, agg):
     else:
         lines += ["## Results", "", "Not run yet."]
     lines += ["", "## Run", "", "From the repo root:", "", "```bash",
-              f"uv run python projects/{flag}/train.py                    # 5 models x 3 seeds",
+              f"uv run python projects/{flag}/train.py                    # {len(MODELS)} models x 3 seeds",
               f"uv run python projects/{flag}/train.py --models vit --seeds 0", "```", "",
               "Each run writes `results/<model>_seed<k>/metrics.json` and `curves.csv` (per-epoch loss and "
               "validation AUC/ACC). Finished runs are skipped on re-run. Shared code lives in "

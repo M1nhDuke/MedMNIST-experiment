@@ -1,4 +1,4 @@
-"""TissueMNIST: train the 5 MONAI models on tissuemnist with 3 seeds.
+"""TissueMNIST: train the 4 MONAI models on tissuemnist with 3 seeds.
 
     uv run python projects/tissuemnist/train.py                # everything
     uv run python projects/tissuemnist/train.py --models unet --seeds 0

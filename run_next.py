@@ -12,7 +12,7 @@ from medmnist_core.models import MODELS
 
 projects = sorted(Path(__file__).resolve().parent.glob("projects/*/train.py"))
 runs = [(train, m, seed) for seed in (0, 1, 2) for train in projects for m in MODELS]
-assert len(runs) == 270, f"expected 18 datasets x 5 models x 3 seeds, found {len(runs)} runs"
+assert len(projects) == 18, f"expected 18 project folders, found {len(projects)}"
 todo = [(t, m, s) for t, m, s in runs if not (t.parent / "results" / f"{m}_seed{s}" / "metrics.json").exists()]
 if not todo:
     print(f"all {len(runs)} runs done")
