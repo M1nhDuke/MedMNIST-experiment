@@ -2,10 +2,11 @@
 name = "medmnist-projects"
 version = "0.1.0"
 description = "MONAI models benchmarked on every MedMNIST v2 dataset"
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.11,<3.12"
 dependencies = [
     "torch>=2.7",
     "monai>=1.4",
+    "einops",  # MONAI's ViT needs it
     "medmnist>=3.0",
     "pandas",
     "matplotlib",
