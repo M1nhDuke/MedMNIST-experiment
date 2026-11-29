@@ -18,7 +18,7 @@ from .models import MODELS, build
 
 DATA_ROOT = Path(__file__).resolve().parent.parent / "data"
 SIZE = 28
-BATCH = 128
+BATCH = {2: 128, 3: 32}  # by spatial dims, as in the MedMNIST v2 paper: a 3D sample is 28x a 2D one
 set_track_meta(False)  # plain tensors out of MONAI transforms; we need no metadata
 
 
@@ -34,10 +34,10 @@ def load_split(flag, split):
 @torch.no_grad()
 def predict(model, x, device, multilabel):
     model.eval()
-    out = []
-    for i in range(0, len(x), BATCH):
+    out, b = [], BATCH[x.ndim - 2]
+    for i in range(0, len(x), b):
         with torch.autocast(device.type, dtype=torch.bfloat16):
-            logits = model(x[i:i + BATCH].to(device)).float()
+            logits = model(x[i:i + b].to(device)).float()
         out.append((logits.sigmoid() if multilabel else logits.softmax(1)).cpu())
     return torch.cat(out).numpy()
 
@@ -57,7 +57,7 @@ def train_one(flag, data, model_name, seed, epochs, out_dir, device):
     sched = torch.optim.lr_scheduler.MultiStepLR(opt, [epochs // 2, epochs * 3 // 4], gamma=0.1)
     loss_fn = nn.BCEWithLogitsLoss() if multilabel else nn.CrossEntropyLoss()
     y = ytr.float() if multilabel else ytr[:, 0].long()
-    loader = DataLoader(TensorDataset(xtr, y), batch_size=BATCH, shuffle=True, pin_memory=device.type == "cuda")
+    loader = DataLoader(TensorDataset(xtr, y), batch_size=BATCH[xtr.ndim - 2], shuffle=True, pin_memory=device.type == "cuda")
     ev_val, ev_test = (Evaluator(flag, s, size=SIZE, root=str(DATA_ROOT)) for s in ("val", "test"))
 
     best_auc, best_epoch, curves, t0 = -1.0, 0, [], time.time()

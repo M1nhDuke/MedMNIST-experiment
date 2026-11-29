@@ -68,15 +68,14 @@ U-Net is a segmentation architecture, so it needs a classification read-out. Our
 
 Every model on every dataset uses one recipe, close to the MedMNIST v2 baselines~\citep{medmnistv2}:
 \begin{itemize}
-\item Adam with learning rate $10^{-3}$ and batch size 128. The learning rate is multiplied by 0.1 at 50\% and at 75\% of training.
+\item Adam with learning rate $10^{-3}$, and batch size 128 for 2D and 32 for 3D, as in the paper. The learning rate is multiplied by 0.1 at 50\% and at 75\% of training.
 \item bf16 autocast and no data augmentation. Flips would break the left/right anatomy in the organ and chest datasets.
 \item Cross-entropy loss, except binary cross-entropy for multi-label ChestMNIST. RetinaMNIST's ordinal labels are treated as five classes, as in the paper.
 \end{itemize}
 After every epoch the model is scored on the validation split, and the checkpoint with the best validation AUC is evaluated once on the test split. Both metrics come from MedMNIST's official \texttt{Evaluator}. AUC is the one-vs-rest mean for multi-class tasks and the per-label mean for ChestMNIST. ACC is top-1 accuracy, or the mean per-label accuracy at threshold 0.5 for ChestMNIST. Seeds 0, 1 and 2 are set with \texttt{monai.utils.set\_determinism} and fix the initialisation and data order. Tables report the mean $\pm$ sample standard deviation over seeds.
 
-The recipe differs from the paper's baselines in four ways:
+The recipe differs from the paper's baselines in three ways:
 \begin{itemize}
-\item The paper uses batch size 32 for 3D; this report uses 128 everywhere.
 \item The paper also reports 2.5D and ACS convolutions for 3D; this report uses plain 3D convolutions.
 \item The paper uses a scaling augmentation on AdrenalMNIST3D and VesselMNIST3D; this report uses no augmentation.
 \item The four largest datasets get 30 epochs here instead of 100.

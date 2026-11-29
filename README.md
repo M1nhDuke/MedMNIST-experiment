@@ -39,7 +39,7 @@ To run a single dataset, model and seed: `uv run python projects/pathmnist/train
 
 Every model and dataset uses the same recipe:
 
-- Adam (lr 1e-3), batch size 128, lr ×0.1 at 50% and 75% of training.
+- Adam (lr 1e-3), batch size 128 for 2D and 32 for 3D (as in the MedMNIST v2 paper), lr ×0.1 at 50% and 75% of training.
 - bf16 autocast, no augmentation.
 - 100 epochs, or 30 for the four datasets with more than 50k training images.
 
