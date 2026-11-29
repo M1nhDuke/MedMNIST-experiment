@@ -23,7 +23,7 @@ Each project's `README.md`, the report's tables and figures, and the results tab
 
 ## Reproduce
 
-You need [uv](https://docs.astral.sh/uv/) and an NVIDIA GPU. Torch comes from the CUDA 12.8 index; change `pyproject.toml` if your GPU needs another CUDA version.
+You need [uv](https://docs.astral.sh/uv/), an NVIDIA GPU, and a LaTeX distribution with `latexmk` (TeX Live or MiKTeX) to build the report. Torch comes from the CUDA 12.8 index; change `pyproject.toml` if your GPU needs another CUDA version.
 
 ```bash
 uv sync
