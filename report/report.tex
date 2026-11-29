@@ -1,0 +1,110 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs,graphicx,microtype,caption,amsmath,xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+
+\title{How MONAI Models Behave on MedMNIST v2:\\[2pt]
+\large Five architectures, eighteen datasets, three seeds}
+\author{Kiều Minh Đức}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+%ABSTRACT%
+\end{abstract}
+
+\section{Introduction}
+
+MedMNIST v2~\citep{medmnistv2,medmnistv1} packages 18 biomedical image classification datasets in a shared format. There are 12 2D and 6 3D datasets, covering ten imaging modalities and four task types, with official train/validation/test splits and an official evaluator. At the standard $28$\,px resolution, every dataset can be trained on a single consumer GPU. That makes MedMNIST a good place to ask a narrow question: \emph{with one fixed training recipe, how do common architectures behave across many small medical datasets?}
+
+This report trains five networks from MONAI~\citep{monai} on all 18 datasets with three seeds each, giving $5\times18\times3=270$ runs. The networks are ResNet18~\citep{resnet}, DenseNet121~\citep{densenet}, EfficientNet-B0~\citep{efficientnet}, a small Vision Transformer~\citep{vit} and a custom U-Net~\citep{unet} adapted for classification. Every model is built with MONAI's \texttt{spatial\_dims} argument, so the same code produces the 2D and 3D variants. The goal is to describe how each model behaves on each dataset, not to set a new state of the art. Each model's accuracy, stability across seeds, learning dynamics and cost are compared under identical conditions.
+
+\section{Setup}
+
+\subsection{Datasets}
+
+Table~\ref{tab:datasets} lists the datasets. The official splits are used unchanged. Images are $28\times28$ (2D) or $28\times28\times28$ (3D) and are scaled from $[0,255]$ to $[-1,1]$ with MONAI's \texttt{ScaleIntensityRange}. The four datasets with more than 50k training images (PathMNIST, ChestMNIST, OCTMNIST, TissueMNIST) are trained for 30 epochs instead of 100 to fit the compute budget. All models on a given dataset get the same number of epochs, so comparisons \emph{within} a dataset stay fair.
+
+\begin{table}[t]
+\centering\small
+\input{tables/datasets}
+\caption{The 18 MedMNIST v2 datasets, with official splits and the epochs used here. Task types follow \texttt{medmnist.INFO}.}
+\label{tab:datasets}
+\end{table}
+
+\subsection{Models}
+
+All five models come from \texttt{monai.networks}, except the U-Net, which is assembled from MONAI blocks (Section~\ref{sec:unet}). Every model is trained from scratch, because ImageNet weights exist only for some of the 2D models and not for 3D; mixing pretrained and from-scratch models would confound the comparison.
+
+\paragraph{Adapting the stems to 28\,px.} The ImageNet-style stems in ResNet, DenseNet and EfficientNet downsample the input by $4\times$ (or $2\times$) before the first stage. Combined with the later stages, that reduces a $28$\,px input to $1\times1$ or less: DenseNet121's last transition layer would receive a zero-sized map. Following the MedMNIST baselines and the usual CIFAR practice, every CNN stem is replaced with a stride-1 $3\times3$ convolution, and the stem pooling is removed. The Vision Transformer uses $4\times4$ (or $4^3$) patches, which gives 49 tokens in 2D and 343 in 3D. It has hidden size 192, 6 layers, 3 heads, MLP width 768, a learned position embedding and a class token. MONAI's default $\tanh$ on the classification logits is removed. Table~\ref{tab:models} lists the parameter counts.
+
+\begin{table}[t]
+\centering\small
+\input{tables/models}
+\caption{Models and their 28\,px adaptations. Parameter counts are for a single-channel input with two classes; the head size varies slightly per dataset.}
+\label{tab:models}
+\end{table}
+
+\subsection{A U-Net for classification}
+\label{sec:unet}
+
+U-Net is a segmentation architecture, so it needs a classification read-out. Our version has three downsampling levels made of MONAI \texttt{ResidualUnit}s (two conv--BN--PReLU subunits each, plus a residual projection) with 32, 64, 128 and 256 channels, so $28\to14\to7\to4$. The decoder upsamples each map by interpolating it to the size of its skip connection, which handles the odd $7\to4\to7$ sizes. It then concatenates the skip and applies another \texttt{ResidualUnit}. The full-resolution decoder output is globally average-pooled and fed to a linear layer. Through the skip connections, the head sees features from every scale, which is the reason to keep the decoder at all. The same class builds the 2D and 3D versions (Table~\ref{tab:unet}).
+
+\begin{table}[t]
+\centering\small
+\input{tables/unet}
+\caption{Layer-by-layer structure of the custom U-Net classifier (single-channel input, two classes). Outputs are channels $\times$ spatial size.}
+\label{tab:unet}
+\end{table}
+
+\subsection{Training and evaluation}
+
+Every model on every dataset uses one recipe, close to the MedMNIST v2 baselines~\citep{medmnistv2}:
+\begin{itemize}
+\item Adam with learning rate $10^{-3}$ and batch size 128. The learning rate is multiplied by 0.1 at 50\% and at 75\% of training.
+\item bf16 autocast and no data augmentation. Flips would break the left/right anatomy in the organ and chest datasets.
+\item Cross-entropy loss, except binary cross-entropy for multi-label ChestMNIST. RetinaMNIST's ordinal labels are treated as five classes, as in the paper.
+\end{itemize}
+After every epoch the model is scored on the validation split, and the checkpoint with the best validation AUC is evaluated once on the test split. Both metrics come from MedMNIST's official \texttt{Evaluator}. AUC is the one-vs-rest mean for multi-class tasks and the per-label mean for ChestMNIST. ACC is top-1 accuracy, or the mean per-label accuracy at threshold 0.5 for ChestMNIST. Seeds 0, 1 and 2 are set with \texttt{monai.utils.set\_determinism} and fix the initialisation and data order. Tables report the mean $\pm$ sample standard deviation over seeds.
+
+The recipe differs from the paper's baselines in four ways:
+\begin{itemize}
+\item The paper uses batch size 32 for 3D; this report uses 128 everywhere.
+\item The paper also reports 2.5D and ACS convolutions for 3D; this report uses plain 3D convolutions.
+\item The paper uses a scaling augmentation on AdrenalMNIST3D and VesselMNIST3D; this report uses no augmentation.
+\item The four largest datasets get 30 epochs here instead of 100.
+\end{itemize}
+Every run was trained on a single laptop GPU (NVIDIA RTX PRO 2000 Blackwell, 8\,GB).
+
+\section{Results}
+
+%RESULTS%
+
+\section{Discussion}
+
+%DISCUSSION%
+
+\section{Limitations}
+
+\begin{itemize}
+\item \textbf{One recipe for everyone.} No per-model tuning was done. Transformers in particular usually need warm-up, weight decay and augmentation, so the ViT numbers are a lower bound on what a tuned ViT could reach.
+\item \textbf{One resolution.} Everything is at $28$\,px. The paper shows that some datasets gain substantially at higher resolution, and the ranking of models may shift there.
+\item \textbf{Three seeds.} Standard deviations from three runs are rough, and no significance tests are reported. Differences smaller than about two standard deviations should be read as ties.
+\item \textbf{Shortened training on large datasets.} The four datasets with more than 50k training images were trained for 30 epochs, not 100.
+\end{itemize}
+
+\section{Reproducibility}
+
+All code, per-run metrics and learning curves are in the repository. One folder per dataset under \texttt{projects/} holds the run outputs, and the shared code lives in \texttt{medmnist\_core/}. \texttt{uv run python run\_all.py} reproduces every run; finished runs are skipped. \texttt{uv run python report/make\_report.py} regenerates every table and figure in this report from \texttt{results.csv}.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}
