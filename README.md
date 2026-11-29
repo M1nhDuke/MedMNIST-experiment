@@ -15,6 +15,7 @@ projects/<dataset>/   train.py (dataset flag + epoch count), README.md, results/
 medmnist_core/        models.py (the five models), train.py (data, training loop, evaluation)
 report/               report.tex, make_report.py, report.pdf
 run_all.py            runs every project seed by seed; resumes after an interruption
+run_next.py           runs only the next unfinished run, then stops
 results.csv           one row per finished run
 ```
 
@@ -32,7 +33,7 @@ uv run python report/make_report.py   # results.csv, tables, figures, READMEs
 cd report && latexmk -pdf report.tex
 ```
 
-To run a single dataset, model and seed: `uv run python projects/pathmnist/train.py --models resnet18 --seeds 0`.
+To run a single dataset, model and seed: `uv run python projects/pathmnist/train.py --models resnet18 --seeds 0`. To work through the runs one at a time instead, `uv run python run_next.py` trains the next unfinished run and stops; run it again for the one after.
 
 ## Training recipe
 
