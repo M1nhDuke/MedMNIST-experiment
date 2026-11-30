@@ -169,8 +169,9 @@ def paper_table(agg):
         if i and is3d(flag) != is3d(FLAGS[i - 1]):
             out.append(r"\midrule")
         p, o = pb.loc[flag], ours.loc[flag]
-        out.append(f"{cls(flag)} & {p.auc:.3f} & {o.auc:.3f} & {o.auc - p.auc:+.3f} & "
-                   f"{p.acc:.3f} & {o.acc:.3f} & {o.acc - p.acc:+.3f}" + r" \\")
+        # round, then + 0 turns -0.0 into 0.0 so a zero difference prints as +0.000
+        out.append(f"{cls(flag)} & {p.auc:.3f} & {o.auc:.3f} & {round(o.auc - p.auc, 3) + 0:+.3f} & "
+                   f"{p.acc:.3f} & {o.acc:.3f} & {round(o.acc - p.acc, 3) + 0:+.3f}" + r" \\")
     out += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(out) + "\n"
 
@@ -198,7 +199,7 @@ def fig_rank(agg):
         n = agg[agg.dataset.map(is3d) == (dim == "3D")].dataset.nunique()
         ax.set_title(f"{dim} datasets (n = {n})", loc="left", fontsize=9)
         ax.grid(axis="y", visible=False)
-        ax.set_xlim(0, 5.4)
+        ax.set_xlim(0, len(MODELS) + 0.5)
     axes[0].set_xlabel("average rank by test AUC (1 = best)")
     axes[1].set_xlabel("average rank by test AUC (1 = best)")
     fig.tight_layout()
@@ -214,8 +215,12 @@ def fig_params(agg):
         for m, r in sub.iterrows():
             ax.scatter(r.params / 1e6, r.auc, s=40, color=COLOR[m], marker=MARKER[m], edgecolor="white",
                        linewidth=1.5, zorder=3)
-            ax.annotate(NAME[m], (r.params / 1e6, r.auc), xytext=(6, -3), textcoords="offset points", color=INK)
+            dy = {"efficientnet_b0": 4, "unet": -10}.get(m, -3)  # EfficientNet and U-Net sit close in 3D
+            ax.annotate(NAME[m], (r.params / 1e6, r.auc), xytext=(6, dy), textcoords="offset points", color=INK)
         ax.set_xscale("log")
+        ax.set_xticks([2, 3, 5, 10, 20, 30])
+        ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
+        ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
         ax.set_title(f"{dim}: mean test AUC vs. size", loc="left", fontsize=9)
         ax.set_xlabel("parameters (millions, log scale)")
         ax.margins(x=0.35, y=0.25)
@@ -267,7 +272,7 @@ def project_readme(flag, agg):
              f"| License | {inf['license']} |", ""]
     if len(row):
         best = row.auc.round(3).max()
-        lines += [f"## Results (test set, mean ± std over {int(row.seeds.max())} seeds)", "",
+        lines += ["## Results (test set, seed 0)", "",
                   "| Model | AUC | ACC | Params | Train time / run | Best epoch |", "|---|---|---|---|---|---|"]
         for m in MODELS:
             if m in row.index:
@@ -278,8 +283,8 @@ def project_readme(flag, agg):
     else:
         lines += ["## Results", "", "Not run yet."]
     lines += ["", "## Run", "", "From the repo root:", "", "```bash",
-              f"uv run python projects/{flag}/train.py                    # {len(MODELS)} models x 3 seeds",
-              f"uv run python projects/{flag}/train.py --models vit --seeds 0", "```", "",
+              f"uv run python projects/{flag}/train.py                # all {len(MODELS)} models, seed 0",
+              f"uv run python projects/{flag}/train.py --models vit", "```", "",
               "Each run writes `results/<model>_seed<k>/metrics.json` and `curves.csv` (per-epoch loss and "
               "validation AUC/ACC). Finished runs are skipped on re-run. Shared code lives in "
               "[`medmnist_core`](../../medmnist_core); the cross-dataset comparison is in the "
@@ -295,9 +300,8 @@ def root_results(agg):
         cells = [(f"**{row.at[m, 'auc']:.3f}**" if round(row.at[m, "auc"], 3) == best else f"{row.at[m, 'auc']:.3f}")
                  if m in row.index else "–" for m in MODELS]
         lines.append(f"| [{cls(flag)}](projects/{flag}) | " + " | ".join(cells) + " |")
-    seeds = int(agg.seeds.min()) if len(agg) else 0
-    text = (f"Test AUC, mean over {seeds} seed{'s' * (seeds != 1)} (best per dataset in bold; "
-            f"± std and ACC in each project's README and the report).\n\n" + "\n".join(lines))
+    text = ("Test AUC, seed 0 (best per dataset in bold; ACC in each project's README and the report).\n\n"
+            + "\n".join(lines))
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     new = re.sub(r"(<!-- results:start -->\n).*?(\n<!-- results:end -->)", lambda m: m.group(1) + text + m.group(2),
                  readme, flags=re.S)

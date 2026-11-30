@@ -1,0 +1,12 @@
+{
+  "dataset": "octmnist",
+  "model": "resnet18",
+  "seed": 0,
+  "epochs": 30,
+  "params": 11170628,
+  "train_time_s": 614.0,
+  "best_epoch": 18,
+  "val_auc": 0.9819457909193059,
+  "test_auc": 0.95658,
+  "test_acc": 0.766
+}

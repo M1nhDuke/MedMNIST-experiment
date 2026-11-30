@@ -1,7 +1,7 @@
-"""AdrenalMNIST3D: train the 4 MONAI models on adrenalmnist3d with 3 seeds.
+"""AdrenalMNIST3D: train the 4 MONAI models on adrenalmnist3d (seed 0).
 
     uv run python projects/adrenalmnist3d/train.py                # everything
-    uv run python projects/adrenalmnist3d/train.py --models unet --seeds 0
+    uv run python projects/adrenalmnist3d/train.py --models unet
 """
 from pathlib import Path
 

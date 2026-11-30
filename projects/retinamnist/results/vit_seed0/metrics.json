@@ -1,0 +1,12 @@
+{
+  "dataset": "retinamnist",
+  "model": "vit",
+  "seed": 0,
+  "epochs": 100,
+  "params": 2688389,
+  "train_time_s": 14.8,
+  "best_epoch": 24,
+  "val_auc": 0.8065027832353537,
+  "test_auc": 0.7125098161169456,
+  "test_acc": 0.51
+}

@@ -1,0 +1,12 @@
+{
+  "dataset": "chestmnist",
+  "model": "resnet18",
+  "seed": 0,
+  "epochs": 30,
+  "params": 11175758,
+  "train_time_s": 499.0,
+  "best_epoch": 7,
+  "val_auc": 0.7704742667664634,
+  "test_auc": 0.7701316540356787,
+  "test_acc": 0.9466856862657692
+}

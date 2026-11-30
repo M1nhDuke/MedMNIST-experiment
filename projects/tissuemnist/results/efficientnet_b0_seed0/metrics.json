@@ -1,0 +1,12 @@
+{
+  "dataset": "tissuemnist",
+  "model": "efficientnet_b0",
+  "seed": 0,
+  "epochs": 30,
+  "params": 4017220,
+  "train_time_s": 1563.0,
+  "best_epoch": 30,
+  "val_auc": 0.883275001692144,
+  "test_auc": 0.8856972428643624,
+  "test_acc": 0.5934856175972927
+}

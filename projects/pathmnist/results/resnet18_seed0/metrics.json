@@ -1,0 +1,12 @@
+{
+  "dataset": "pathmnist",
+  "model": "resnet18",
+  "seed": 0,
+  "epochs": 30,
+  "params": 11174345,
+  "train_time_s": 555.8,
+  "best_epoch": 17,
+  "val_auc": 0.9998175417720189,
+  "test_auc": 0.9822498174875827,
+  "test_acc": 0.9045961002785515
+}

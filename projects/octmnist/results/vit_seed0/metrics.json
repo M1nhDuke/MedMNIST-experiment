@@ -1,0 +1,12 @@
+{
+  "dataset": "octmnist",
+  "model": "vit",
+  "seed": 0,
+  "epochs": 30,
+  "params": 2682052,
+  "train_time_s": 440.3,
+  "best_epoch": 23,
+  "val_auc": 0.9372416993190186,
+  "test_auc": 0.9036346666666666,
+  "test_acc": 0.632
+}

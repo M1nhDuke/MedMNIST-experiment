@@ -1,0 +1,12 @@
+{
+  "dataset": "fracturemnist3d",
+  "model": "resnet18",
+  "seed": 0,
+  "epochs": 100,
+  "params": 33142211,
+  "train_time_s": 557.0,
+  "best_epoch": 15,
+  "val_auc": 0.6994257323525616,
+  "test_auc": 0.7136026567888664,
+  "test_acc": 0.48333333333333334
+}

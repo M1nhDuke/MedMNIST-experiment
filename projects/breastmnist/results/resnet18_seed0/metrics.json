@@ -1,0 +1,12 @@
+{
+  "dataset": "breastmnist",
+  "model": "resnet18",
+  "seed": 0,
+  "epochs": 100,
+  "params": 11169602,
+  "train_time_s": 14.0,
+  "best_epoch": 17,
+  "val_auc": 0.9406850459482039,
+  "test_auc": 0.8642439431913116,
+  "test_acc": 0.8333333333333334
+}

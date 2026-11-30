@@ -1,0 +1,12 @@
+{
+  "dataset": "pathmnist",
+  "model": "vit",
+  "seed": 0,
+  "epochs": 30,
+  "params": 2689161,
+  "train_time_s": 370.6,
+  "best_epoch": 24,
+  "val_auc": 0.9988070697047521,
+  "test_auc": 0.9649418851128743,
+  "test_acc": 0.7803621169916435
+}

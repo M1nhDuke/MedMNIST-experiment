@@ -1,8 +1,8 @@
-"""Train only the next unfinished run (one dataset, one model, one seed), then stop. Call it again for the next.
+"""Train only the next unfinished run (one dataset, one model, seed 0), then stop. Call it again for the next.
 
     uv run python run_next.py
 
-Same order as run_all.py: seed 0 on every dataset first. A run is finished once its metrics.json exists.
+Same order as run_all.py. A run is finished once its metrics.json exists.
 """
 import subprocess
 import sys
@@ -11,7 +11,7 @@ from pathlib import Path
 from medmnist_core.models import MODELS
 
 projects = sorted(Path(__file__).resolve().parent.glob("projects/*/train.py"))
-runs = [(train, m, seed) for seed in (0, 1, 2) for train in projects for m in MODELS]
+runs = [(train, m, seed) for seed in (0,) for train in projects for m in MODELS]
 assert len(projects) == 18, f"expected 18 project folders, found {len(projects)}"
 todo = [(t, m, s) for t, m, s in runs if not (t.parent / "results" / f"{m}_seed{s}" / "metrics.json").exists()]
 if not todo:

@@ -1,7 +1,7 @@
-"""OCTMNIST: train the 4 MONAI models on octmnist with 3 seeds.
+"""OCTMNIST: train the 4 MONAI models on octmnist (seed 0).
 
     uv run python projects/octmnist/train.py                # everything
-    uv run python projects/octmnist/train.py --models unet --seeds 0
+    uv run python projects/octmnist/train.py --models unet
 """
 from pathlib import Path
 

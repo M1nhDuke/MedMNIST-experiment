@@ -1,7 +1,7 @@
-"""DermaMNIST: train the 4 MONAI models on dermamnist with 3 seeds.
+"""DermaMNIST: train the 4 MONAI models on dermamnist (seed 0).
 
     uv run python projects/dermamnist/train.py                # everything
-    uv run python projects/dermamnist/train.py --models unet --seeds 0
+    uv run python projects/dermamnist/train.py --models unet
 """
 from pathlib import Path
 

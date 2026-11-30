@@ -1,20 +1,41 @@
 # med-mnist-projects
 
-Four [MONAI](https://monai.io/) models are trained from scratch on all 18 [MedMNIST v2](https://medmnist.com/) datasets: 12 2D and 6 3D, at 28 px, with 3 seeds each. The models are ResNet18, EfficientNet-B0, a small ViT and a custom U-Net. Each dataset is a small project in its own folder under [`projects/`](projects). All of them share one core, [`medmnist_core/`](medmnist_core). A LaTeX report compares how each model behaves on each dataset: [`report/report.pdf`](report/report.pdf).
+Four [MONAI](https://monai.io/) models are trained from scratch on all 18 [MedMNIST v2](https://medmnist.com/) datasets: 12 2D and 6 3D, at 28 px, with one seed (seed 0). The models are ResNet18, EfficientNet-B0, a small ViT and a custom U-Net. Each dataset is a small project in its own folder under [`projects/`](projects). All of them share one core, [`medmnist_core/`](medmnist_core). A LaTeX report compares how each model behaves on each dataset: [`report/report.pdf`](report/report.pdf).
 
 ## Results
 
 <!-- results:start -->
-Not run yet.
+Test AUC, seed 0 (best per dataset in bold; ACC in each project's README and the report).
+
+| Dataset | ResNet18 | EfficientNet-B0 | ViT | U-Net (ours) |
+|---|---|---|---|---|
+| [PathMNIST](projects/pathmnist) | 0.982 | 0.975 | 0.965 | **0.989** |
+| [ChestMNIST](projects/chestmnist) | **0.770** | 0.689 | 0.676 | 0.757 |
+| [DermaMNIST](projects/dermamnist) | **0.921** | 0.862 | 0.908 | 0.905 |
+| [OCTMNIST](projects/octmnist) | **0.957** | 0.947 | 0.904 | 0.948 |
+| [PneumoniaMNIST](projects/pneumoniamnist) | **0.938** | 0.931 | 0.912 | **0.938** |
+| [RetinaMNIST](projects/retinamnist) | 0.746 | 0.720 | 0.713 | **0.750** |
+| [BreastMNIST](projects/breastmnist) | 0.864 | 0.622 | 0.767 | **0.870** |
+| [BloodMNIST](projects/bloodmnist) | **0.998** | 0.996 | 0.995 | 0.996 |
+| [TissueMNIST](projects/tissuemnist) | **0.926** | 0.886 | 0.895 | 0.918 |
+| [OrganAMNIST](projects/organamnist) | **0.996** | 0.994 | 0.989 | **0.996** |
+| [OrganCMNIST](projects/organcmnist) | **0.993** | 0.990 | 0.987 | 0.991 |
+| [OrganSMNIST](projects/organsmnist) | **0.972** | 0.958 | 0.959 | 0.968 |
+| [OrganMNIST3D](projects/organmnist3d) | **0.994** | 0.985 | 0.972 | **0.994** |
+| [NoduleMNIST3D](projects/nodulemnist3d) | 0.879 | 0.867 | 0.831 | **0.900** |
+| [AdrenalMNIST3D](projects/adrenalmnist3d) | 0.758 | **0.848** | 0.773 | 0.827 |
+| [FractureMNIST3D](projects/fracturemnist3d) | **0.714** | 0.645 | 0.598 | 0.633 |
+| [VesselMNIST3D](projects/vesselmnist3d) | **0.851** | 0.810 | 0.764 | 0.784 |
+| [SynapseMNIST3D](projects/synapsemnist3d) | **0.763** | 0.726 | 0.676 | 0.721 |
 <!-- results:end -->
 
 ## Layout
 
 ```
-projects/<dataset>/   train.py (dataset flag + epoch count), README.md, results/<model>_seed<k>/
+projects/<dataset>/   train.py (dataset flag + epoch count), README.md, results/<model>_seed0/
 medmnist_core/        models.py (the four models), train.py (data, training loop, evaluation)
 report/               report.tex, make_report.py, report.pdf
-run_all.py            runs every project seed by seed; resumes after an interruption
+run_all.py            runs every project; resumes after an interruption
 run_next.py           runs only the next unfinished run, then stops
 results.csv           one row per finished run
 ```
@@ -28,12 +49,12 @@ You need [uv](https://docs.astral.sh/uv/), an NVIDIA GPU, and a LaTeX distributi
 ```bash
 uv sync
 uv run pytest                         # builds every model in 2D and 3D, runs one training step
-uv run python run_all.py              # all 216 runs; datasets download to data/ on first use
+uv run python run_all.py              # all 72 runs; datasets download to data/ on first use
 uv run python report/make_report.py   # results.csv, tables, figures, READMEs
 cd report && latexmk -pdf report.tex
 ```
 
-To run a single dataset, model and seed: `uv run python projects/pathmnist/train.py --models resnet18 --seeds 0`. To work through the runs one at a time instead, `uv run python run_next.py` trains the next unfinished run and stops; run it again for the one after.
+To run a single dataset and model: `uv run python projects/pathmnist/train.py --models resnet18`. To work through the runs one at a time instead, `uv run python run_next.py` trains the next unfinished run and stops; run it again for the one after.
 
 ## Training recipe
 

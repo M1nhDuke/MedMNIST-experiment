@@ -1,7 +1,7 @@
-"""NoduleMNIST3D: train the 4 MONAI models on nodulemnist3d with 3 seeds.
+"""NoduleMNIST3D: train the 4 MONAI models on nodulemnist3d (seed 0).
 
     uv run python projects/nodulemnist3d/train.py                # everything
-    uv run python projects/nodulemnist3d/train.py --models unet --seeds 0
+    uv run python projects/nodulemnist3d/train.py --models unet
 """
 from pathlib import Path
 

@@ -1,0 +1,14 @@
+\begin{tabular}{llllrr}
+\toprule
+Block & Operation & Output 2D & Output 3D & Params 2D & Params 3D \\
+\midrule
+enc$_0$ & ResidualUnit{,} stride 1 & $32\times28^{2}$ & $32\times28^{3}$ & 9{,}762 & 28{,}770 \\
+enc$_1$ & ResidualUnit{,} stride 2 & $64\times14^{2}$ & $64\times14^{3}$ & 74{,}178 & 221{,}634 \\
+enc$_2$ & ResidualUnit{,} stride 2 & $128\times7^{2}$ & $128\times7^{3}$ & 295{,}810 & 885{,}634 \\
+enc$_3$ & ResidualUnit{,} stride 2 (bottleneck) & $256\times4^{2}$ & $256\times4^{3}$ & 1{,}181{,}442 & 3{,}540{,}738 \\
+dec$_2$ & upsample{,} concat skip{,} ResidualUnit & $128\times7^{2}$ & $128\times7^{3}$ & 639{,}874 & 1{,}819{,}522 \\
+dec$_1$ & upsample{,} concat skip{,} ResidualUnit & $64\times14^{2}$ & $64\times14^{3}$ & 160{,}194 & 455{,}106 \\
+dec$_0$ & upsample{,} concat skip{,} ResidualUnit & $32\times28^{2}$ & $32\times28^{3}$ & 40{,}162 & 113{,}890 \\
+head & global average pool{,} linear & 2 & 2 & 66 & 66 \\
+\bottomrule
+\end{tabular}

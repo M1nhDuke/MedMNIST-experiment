@@ -1,7 +1,7 @@
-"""OrganCMNIST: train the 4 MONAI models on organcmnist with 3 seeds.
+"""OrganCMNIST: train the 4 MONAI models on organcmnist (seed 0).
 
     uv run python projects/organcmnist/train.py                # everything
-    uv run python projects/organcmnist/train.py --models unet --seeds 0
+    uv run python projects/organcmnist/train.py --models unet
 """
 from pathlib import Path
 

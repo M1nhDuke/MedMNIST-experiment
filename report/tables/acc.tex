@@ -1,0 +1,29 @@
+\begin{tabular}{lcccc}
+\toprule
+Dataset & ResNet18 & EfficientNet-B0 & ViT & U-Net (ours) \\
+\midrule
+PathMNIST & \textbf{0.905} & 0.832 & 0.780 & 0.884 \\
+ChestMNIST & \textbf{0.947} & \textbf{0.947} & \textbf{0.947} & 0.939 \\
+DermaMNIST & \textbf{0.764} & 0.706 & 0.741 & 0.728 \\
+OCTMNIST & \textbf{0.766} & 0.704 & 0.632 & 0.755 \\
+PneumoniaMNIST & 0.869 & 0.843 & 0.821 & \textbf{0.878} \\
+RetinaMNIST & 0.530 & 0.435 & 0.510 & \textbf{0.540} \\
+BreastMNIST & 0.833 & 0.731 & 0.737 & \textbf{0.840} \\
+BloodMNIST & \textbf{0.957} & 0.947 & 0.927 & 0.945 \\
+TissueMNIST & \textbf{0.673} & 0.593 & 0.615 & 0.643 \\
+OrganAMNIST & 0.931 & 0.922 & 0.883 & \textbf{0.933} \\
+OrganCMNIST & 0.908 & 0.898 & 0.868 & \textbf{0.911} \\
+OrganSMNIST & \textbf{0.776} & 0.734 & 0.711 & 0.742 \\
+\midrule
+OrganMNIST3D & \textbf{0.903} & 0.870 & 0.795 & 0.892 \\
+NoduleMNIST3D & 0.842 & \textbf{0.858} & 0.845 & 0.823 \\
+AdrenalMNIST3D & 0.789 & \textbf{0.795} & 0.721 & 0.232 \\
+FractureMNIST3D & \textbf{0.483} & 0.479 & 0.425 & 0.312 \\
+VesselMNIST3D & 0.887 & \textbf{0.903} & 0.866 & 0.885 \\
+SynapseMNIST3D & 0.673 & \textbf{0.761} & 0.730 & 0.588 \\
+\midrule
+Mean (2D) & \textbf{0.822} & 0.774 & 0.764 & 0.811 \\
+Mean (3D) & 0.763 & \textbf{0.778} & 0.731 & 0.622 \\
+Avg.\ rank (AUC) & \textbf{1.50} & 2.89 & 3.67 & 1.94 \\
+\bottomrule
+\end{tabular}

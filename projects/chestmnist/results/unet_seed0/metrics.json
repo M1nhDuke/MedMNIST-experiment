@@ -1,0 +1,12 @@
+{
+  "dataset": "chestmnist",
+  "model": "unet",
+  "seed": 0,
+  "epochs": 30,
+  "params": 2401884,
+  "train_time_s": 360.5,
+  "best_epoch": 6,
+  "val_auc": 0.7623722155180245,
+  "test_auc": 0.7568373549884452,
+  "test_acc": 0.9394514458928491
+}

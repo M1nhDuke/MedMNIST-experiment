@@ -1,0 +1,10 @@
+\begin{tabular}{llrr}
+\toprule
+Model & 28\,px adaptation & Params 2D & Params 3D \\
+\midrule
+ResNet18 & $3\times3$ stride-1 conv, no max-pool & 11.17\,M & 33.14\,M \\
+EfficientNet-B0 & stride-1 stem conv & 4.01\,M & 4.69\,M \\
+ViT & $4\times4$ patches (49 / 343 tokens) & 2.68\,M & 2.75\,M \\
+U-Net (ours) & -- & 2.40\,M & 7.07\,M \\
+\bottomrule
+\end{tabular}

@@ -1,7 +1,7 @@
-"""BloodMNIST: train the 4 MONAI models on bloodmnist with 3 seeds.
+"""BloodMNIST: train the 4 MONAI models on bloodmnist (seed 0).
 
     uv run python projects/bloodmnist/train.py                # everything
-    uv run python projects/bloodmnist/train.py --models unet --seeds 0
+    uv run python projects/bloodmnist/train.py --models unet
 """
 from pathlib import Path
 

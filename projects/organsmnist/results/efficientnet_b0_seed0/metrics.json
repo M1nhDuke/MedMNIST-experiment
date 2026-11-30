@@ -1,0 +1,12 @@
+{
+  "dataset": "organsmnist",
+  "model": "efficientnet_b0",
+  "seed": 0,
+  "epochs": 100,
+  "params": 4021063,
+  "train_time_s": 435.4,
+  "best_epoch": 31,
+  "val_auc": 0.991537532988112,
+  "test_auc": 0.9579778731146756,
+  "test_acc": 0.7339979608020845
+}

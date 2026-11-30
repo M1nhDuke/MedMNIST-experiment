@@ -1,0 +1,12 @@
+{
+  "dataset": "tissuemnist",
+  "model": "unet",
+  "seed": 0,
+  "epochs": 30,
+  "params": 2401686,
+  "train_time_s": 680.8,
+  "best_epoch": 4,
+  "val_auc": 0.917314136778635,
+  "test_auc": 0.917708270950069,
+  "test_acc": 0.643168358714044
+}

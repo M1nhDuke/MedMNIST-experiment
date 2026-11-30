@@ -1,7 +1,7 @@
-"""RetinaMNIST: train the 4 MONAI models on retinamnist with 3 seeds.
+"""RetinaMNIST: train the 4 MONAI models on retinamnist (seed 0).
 
     uv run python projects/retinamnist/train.py                # everything
-    uv run python projects/retinamnist/train.py --models unet --seeds 0
+    uv run python projects/retinamnist/train.py --models unet
 """
 from pathlib import Path
 

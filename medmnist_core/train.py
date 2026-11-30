@@ -99,7 +99,7 @@ def train_one(flag, data, model_name, seed, epochs, out_dir, device):
 def main(flag, epochs, project_dir):
     p = argparse.ArgumentParser(description=f"Train MONAI models on {flag}")
     p.add_argument("--models", nargs="+", default=list(MODELS), choices=MODELS)
-    p.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
+    p.add_argument("--seeds", nargs="+", type=int, default=[0])
     p.add_argument("--epochs", type=int, default=epochs)
     p.add_argument("--out", type=Path, default=Path(project_dir) / "results")
     a = p.parse_args()

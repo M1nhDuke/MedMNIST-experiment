@@ -1,7 +1,7 @@
-"""PathMNIST: train the 4 MONAI models on pathmnist with 3 seeds.
+"""PathMNIST: train the 4 MONAI models on pathmnist (seed 0).
 
     uv run python projects/pathmnist/train.py                # everything
-    uv run python projects/pathmnist/train.py --models unet --seeds 0
+    uv run python projects/pathmnist/train.py --models unet
 """
 from pathlib import Path
 

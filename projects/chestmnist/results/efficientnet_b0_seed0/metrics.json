@@ -1,0 +1,12 @@
+{
+  "dataset": "chestmnist",
+  "model": "efficientnet_b0",
+  "seed": 0,
+  "epochs": 30,
+  "params": 4024906,
+  "train_time_s": 875.7,
+  "best_epoch": 30,
+  "val_auc": 0.6952104089520407,
+  "test_auc": 0.6885593882909047,
+  "test_acc": 0.9474307620788253
+}

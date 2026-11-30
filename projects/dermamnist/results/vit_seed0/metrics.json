@@ -1,0 +1,12 @@
+{
+  "dataset": "dermamnist",
+  "model": "vit",
+  "seed": 0,
+  "epochs": 100,
+  "params": 2688775,
+  "train_time_s": 128.4,
+  "best_epoch": 25,
+  "val_auc": 0.9207515423931361,
+  "test_auc": 0.9077425356352434,
+  "test_acc": 0.7411471321695761
+}

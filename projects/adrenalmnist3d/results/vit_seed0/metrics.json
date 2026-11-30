@@ -1,0 +1,12 @@
+{
+  "dataset": "adrenalmnist3d",
+  "model": "vit",
+  "seed": 0,
+  "epochs": 100,
+  "params": 2747330,
+  "train_time_s": 151.3,
+  "best_epoch": 7,
+  "val_auc": 0.8355263157894737,
+  "test_auc": 0.7726093285235112,
+  "test_acc": 0.7214765100671141
+}

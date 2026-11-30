@@ -1,7 +1,7 @@
-"""BreastMNIST: train the 4 MONAI models on breastmnist with 3 seeds.
+"""BreastMNIST: train the 4 MONAI models on breastmnist (seed 0).
 
     uv run python projects/breastmnist/train.py                # everything
-    uv run python projects/breastmnist/train.py --models unet --seeds 0
+    uv run python projects/breastmnist/train.py --models unet
 """
 from pathlib import Path
 
