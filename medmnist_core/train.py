@@ -57,7 +57,10 @@ def train_one(flag, data, model_name, seed, epochs, out_dir, device):
     sched = torch.optim.lr_scheduler.MultiStepLR(opt, [epochs // 2, epochs * 3 // 4], gamma=0.1)
     loss_fn = nn.BCEWithLogitsLoss() if multilabel else nn.CrossEntropyLoss()
     y = ytr.float() if multilabel else ytr[:, 0].long()
-    loader = DataLoader(TensorDataset(xtr, y), batch_size=BATCH[xtr.ndim - 2], shuffle=True, pin_memory=device.type == "cuda")
+    b = BATCH[xtr.ndim - 2]
+    # a lone last sample breaks BatchNorm on 1x1 maps; only OrganAMNIST hits this (34,561 = 270 x 128 + 1)
+    loader = DataLoader(TensorDataset(xtr, y), batch_size=b, shuffle=True, drop_last=len(xtr) % b == 1,
+                        pin_memory=device.type == "cuda")
     ev_val, ev_test = (Evaluator(flag, s, size=SIZE, root=str(DATA_ROOT)) for s in ("val", "test"))
 
     best_auc, best_epoch, curves, t0 = -1.0, 0, [], time.time()

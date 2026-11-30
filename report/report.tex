@@ -68,7 +68,7 @@ U-Net is a segmentation architecture, so it needs a classification read-out. Our
 
 Every model on every dataset uses one recipe, close to the MedMNIST v2 baselines~\citep{medmnistv2}:
 \begin{itemize}
-\item Adam with learning rate $10^{-3}$, and batch size 128 for 2D and 32 for 3D, as in the paper. The learning rate is multiplied by 0.1 at 50\% and at 75\% of training.
+\item Adam with learning rate $10^{-3}$, and batch size 128 for 2D and 32 for 3D, as in the paper. OrganAMNIST's training set leaves a single image in the last batch; that batch is dropped, because BatchNorm cannot normalise one sample. The learning rate is multiplied by 0.1 at 50\% and at 75\% of training.
 \item bf16 autocast and no data augmentation. Flips would break the left/right anatomy in the organ and chest datasets.
 \item Cross-entropy loss, except binary cross-entropy for multi-label ChestMNIST. RetinaMNIST's ordinal labels are treated as five classes, as in the paper.
 \end{itemize}
