@@ -1,0 +1,12 @@
+{
+  "dataset": "fracturemnist3d",
+  "model": "efficientnet_b0",
+  "seed": 1,
+  "epochs": 100,
+  "params": 4692223,
+  "train_time_s": 793.9,
+  "best_epoch": 68,
+  "val_auc": 0.666341505725752,
+  "test_auc": 0.6818665221219823,
+  "test_acc": 0.49166666666666664
+}

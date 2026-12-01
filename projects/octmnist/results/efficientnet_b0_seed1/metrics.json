@@ -1,0 +1,12 @@
+{
+  "dataset": "octmnist",
+  "model": "efficientnet_b0",
+  "seed": 1,
+  "epochs": 30,
+  "params": 4012096,
+  "train_time_s": 935.8,
+  "best_epoch": 10,
+  "val_auc": 0.9630941330169014,
+  "test_auc": 0.954776,
+  "test_acc": 0.722
+}

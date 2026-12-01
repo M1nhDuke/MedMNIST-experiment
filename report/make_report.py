@@ -1,7 +1,11 @@
 """Collect every run into results.csv, then regenerate report tables, figures and all READMEs.
 
     uv run python report/make_report.py && cd report && latexmk -pdf report.tex
+    uv run python report/make_report.py --seeds 0 1 && cd report/seeds01 && latexmk -pdf report.tex
+
+Seed 0 alone builds report/ and the READMEs; any other seed set builds report/seeds<ids>/ only.
 """
+import argparse
 import json
 import re
 from pathlib import Path
@@ -18,6 +22,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 REPORT = ROOT / "report"
+OUT = REPORT  # where tables/ and figures/ go; set in __main__
 FLAGS = [f for f in INFO if (ROOT / "projects" / f).is_dir()]  # medmnist order: 12 2D, then 6 3D
 NAME = {"resnet18": "ResNet18", "efficientnet_b0": "EfficientNet-B0",
         "vit": "ViT", "unet": "U-Net (ours)"}
@@ -57,10 +62,11 @@ def pm(mean, sd, bold=False, tex=True):
     return rf"{m}\,{{\scriptsize$\pm${sd:.3f}}}" if tex else f"{m} ± {sd:.3f}"
 
 
-def collect():
+def collect(seeds):
     runs = [json.loads(p.read_text()) for p in sorted(ROOT.glob("projects/*/results/*/metrics.json"))]
     df = pd.DataFrame(runs)
-    df.to_csv(ROOT / "results.csv", index=False)
+    df.to_csv(ROOT / "results.csv", index=False)  # every run, whatever the seed
+    df = df[df.seed.isin(seeds)]
     agg = df.groupby(["dataset", "model"]).agg(
         auc=("test_auc", "mean"), auc_sd=("test_auc", "std"), acc=("test_acc", "mean"), acc_sd=("test_acc", "std"),
         seeds=("seed", "count"), params=("params", "first"), time=("train_time_s", "mean"),
@@ -203,7 +209,7 @@ def fig_rank(agg):
     axes[0].set_xlabel("average rank by test AUC (1 = best)")
     axes[1].set_xlabel("average rank by test AUC (1 = best)")
     fig.tight_layout()
-    fig.savefig(REPORT / "figures/rank.pdf")
+    fig.savefig(OUT / "figures/rank.pdf")
     plt.close(fig)
 
 
@@ -227,15 +233,16 @@ def fig_params(agg):
     axes[0].set_ylabel("mean test AUC")
     legend(fig, [m for m in MODELS if m in set(agg.model)], y=1.02)
     fig.tight_layout(rect=(0, 0, 1, 0.9))
-    fig.savefig(REPORT / "figures/params_auc.pdf")
+    fig.savefig(OUT / "figures/params_auc.pdf")
     plt.close(fig)
 
 
-def fig_curves():
+def fig_curves(seeds):
     curves = []
     for p in ROOT.glob("projects/*/results/*/curves.csv"):
         model, seed = p.parent.name.rsplit("_seed", 1)
-        curves.append(pd.read_csv(p).assign(dataset=p.parents[2].name, model=model, seed=int(seed)))
+        if int(seed) in seeds:
+            curves.append(pd.read_csv(p).assign(dataset=p.parents[2].name, model=model, seed=int(seed)))
     c = pd.concat(curves).groupby(["dataset", "model", "epoch"])["val_auc"].mean().reset_index()
     fig, axes = plt.subplots(6, 3, figsize=(6.8, 9.6))
     for ax, flag in zip(axes.flat, FLAGS):
@@ -253,7 +260,7 @@ def fig_curves():
         ax.set_ylabel("val AUC")
     legend(fig, MODELS, y=1.0)
     fig.tight_layout(rect=(0, 0, 1, 0.975))
-    fig.savefig(REPORT / "figures/curves.pdf")
+    fig.savefig(OUT / "figures/curves.pdf")
     plt.close(fig)
 
 
@@ -310,19 +317,28 @@ def root_results(agg):
 
 
 if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seeds", nargs="+", type=int, default=[0])
+    seeds = sorted(set(ap.parse_args().seeds))
+    if seeds != [0]:
+        OUT = REPORT / ("seeds" + "".join(map(str, seeds)))
     style()
-    df, agg = collect()
-    print(f"{len(df)} runs over {df.dataset.nunique()} datasets")
-    write(REPORT / "tables/datasets.tex", dataset_table())
-    write(REPORT / "tables/models.tex", model_table())
-    write(REPORT / "tables/unet.tex", unet_table())
-    write(REPORT / "tables/auc.tex", metric_table(agg, "auc"))
-    write(REPORT / "tables/acc.tex", metric_table(agg, "acc"))
-    write(REPORT / "tables/paper.tex", paper_table(agg))
-    (REPORT / "figures").mkdir(exist_ok=True)
+    df, agg = collect(seeds)
+    print(f"{len(df)} runs over {df.dataset.nunique()} datasets, seeds {seeds} -> {OUT.relative_to(ROOT)}")
+    missing = (agg.seeds < len(seeds)).sum() + len(FLAGS) * len(MODELS) - len(agg)
+    if missing:
+        print(f"warning: {missing} of {len(FLAGS) * len(MODELS)} dataset/model pairs lack some of seeds {seeds}")
+    write(OUT / "tables/datasets.tex", dataset_table())
+    write(OUT / "tables/models.tex", model_table())
+    write(OUT / "tables/unet.tex", unet_table())
+    write(OUT / "tables/auc.tex", metric_table(agg, "auc"))
+    write(OUT / "tables/acc.tex", metric_table(agg, "acc"))
+    write(OUT / "tables/paper.tex", paper_table(agg))
+    (OUT / "figures").mkdir(exist_ok=True)
     fig_rank(agg)
     fig_params(agg)
-    fig_curves()
-    for flag in FLAGS:
-        project_readme(flag, agg)
-    root_results(agg)
+    fig_curves(seeds)
+    if seeds == [0]:  # READMEs quote the seed-0 report
+        for flag in FLAGS:
+            project_readme(flag, agg)
+        root_results(agg)

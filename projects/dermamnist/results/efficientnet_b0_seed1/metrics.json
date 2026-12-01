@@ -1,0 +1,12 @@
+{
+  "dataset": "dermamnist",
+  "model": "efficientnet_b0",
+  "seed": 1,
+  "epochs": 100,
+  "params": 4016515,
+  "train_time_s": 228.8,
+  "best_epoch": 16,
+  "val_auc": 0.8795972333562203,
+  "test_auc": 0.8698399939064323,
+  "test_acc": 0.7102244389027431
+}

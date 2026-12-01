@@ -1,0 +1,12 @@
+{
+  "dataset": "retinamnist",
+  "model": "resnet18",
+  "seed": 1,
+  "epochs": 100,
+  "params": 11172293,
+  "train_time_s": 24.8,
+  "best_epoch": 8,
+  "val_auc": 0.7990272580881277,
+  "test_auc": 0.6831823837501914,
+  "test_acc": 0.3875
+}

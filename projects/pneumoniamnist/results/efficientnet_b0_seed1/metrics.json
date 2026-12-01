@@ -1,0 +1,12 @@
+{
+  "dataset": "pneumoniamnist",
+  "model": "efficientnet_b0",
+  "seed": 1,
+  "epochs": 100,
+  "params": 4009534,
+  "train_time_s": 154.4,
+  "best_epoch": 49,
+  "val_auc": 0.9919832428829858,
+  "test_auc": 0.9095112864343633,
+  "test_acc": 0.8333333333333334
+}

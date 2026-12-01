@@ -1,0 +1,12 @@
+{
+  "dataset": "organcmnist",
+  "model": "unet",
+  "seed": 1,
+  "epochs": 100,
+  "params": 2401785,
+  "train_time_s": 193.9,
+  "best_epoch": 85,
+  "val_auc": 0.99970417153222,
+  "test_auc": 0.9900514511618694,
+  "test_acc": 0.9044547224926972
+}

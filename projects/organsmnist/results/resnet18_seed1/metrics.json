@@ -1,0 +1,12 @@
+{
+  "dataset": "organsmnist",
+  "model": "resnet18",
+  "seed": 1,
+  "epochs": 100,
+  "params": 11174219,
+  "train_time_s": 323.4,
+  "best_epoch": 22,
+  "val_auc": 0.9932869250828134,
+  "test_auc": 0.9715261531340669,
+  "test_acc": 0.774781919111816
+}

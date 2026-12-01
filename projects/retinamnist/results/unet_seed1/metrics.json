@@ -1,0 +1,12 @@
+{
+  "dataset": "retinamnist",
+  "model": "unet",
+  "seed": 1,
+  "epochs": 100,
+  "params": 2402227,
+  "train_time_s": 16.9,
+  "best_epoch": 8,
+  "val_auc": 0.8270958825111381,
+  "test_auc": 0.7476527150514314,
+  "test_acc": 0.55
+}

@@ -1,0 +1,12 @@
+{
+  "dataset": "retinamnist",
+  "model": "efficientnet_b0",
+  "seed": 1,
+  "epochs": 100,
+  "params": 4013953,
+  "train_time_s": 37.4,
+  "best_epoch": 86,
+  "val_auc": 0.7325695784990216,
+  "test_auc": 0.6887042586523554,
+  "test_acc": 0.4625
+}

@@ -1,0 +1,189 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs,graphicx,microtype,caption,amsmath,xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[section]{placeins}  % keep each section's floats before the next section starts
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+
+\title{How MONAI Models Behave on MedMNIST v2:\\[2pt]
+\large Four architectures, eighteen datasets, two seeds}
+\author{Kiều Minh Đức}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Four MONAI networks --- ResNet18, EfficientNet-B0, a small Vision Transformer and a U-Net adapted for classification --- are trained from scratch on all 18 MedMNIST v2 datasets at $28$\,px, with one fixed recipe and two seeds: 144 runs and 17.6 GPU hours on a laptop GPU. ResNet18 is the most reliable model. Averaged over both seeds it has the best test AUC on 14 of the 18 datasets and an average rank of 1.33, it is never last, and it lands within 0.02 AUC of the paper's ResNet-18 baseline on 16 datasets. The U-Net classifier is second (mean 2D AUC 0.917 against 0.921) with less than a quarter of ResNet18's parameters, and it is best on 3 datasets. EfficientNet-B0 is held back on small datasets by MONAI's BatchNorm momentum of 0.01, which keeps its validation scores at chance level for the first epochs; it is usually still improving at the end of the 30-epoch runs, and it varies most between seeds. The ViT ranks last in both 2D and 3D and is weakest on the small 3D datasets. Between the two seeds, test AUC moves by a median of 0.003 on the large 2D datasets but by up to 0.12 on the small 3D ones, and the best model changes on 5 of the 18 datasets.
+\end{abstract}
+
+\section{Introduction}
+
+MedMNIST v2~\citep{medmnistv2,medmnistv1} packages 18 biomedical image classification datasets in a shared format. There are 12 2D and 6 3D datasets, covering ten imaging modalities and four task types, with official train/validation/test splits and an official evaluator. At the standard $28$\,px resolution, every dataset can be trained on a single consumer GPU. That makes MedMNIST a good place to ask a narrow question: \emph{with one fixed training recipe, how do common architectures behave across many small medical datasets?}
+
+This report trains four networks from MONAI~\citep{monai} on all 18 datasets with two seeds, giving $4\times18\times2=144$ runs. The networks are ResNet18~\citep{resnet}, EfficientNet-B0~\citep{efficientnet}, a small Vision Transformer~\citep{vit} and a custom U-Net~\citep{unet} adapted for classification. Every model is built with MONAI's \texttt{spatial\_dims} argument, so the same code produces the 2D and 3D variants. The goal is to describe how each model behaves on each dataset, not to set a new state of the art. Each model's accuracy, learning dynamics and cost are compared under identical conditions.
+
+\section{Setup}
+
+\subsection{Datasets}
+
+Table~\ref{tab:datasets} lists the datasets. The official splits are used unchanged. Images are $28\times28$ (2D) or $28\times28\times28$ (3D) and are scaled from $[0,255]$ to $[-1,1]$ with MONAI's \texttt{ScaleIntensityRange}. The four datasets with more than 50k training images (PathMNIST, ChestMNIST, OCTMNIST, TissueMNIST) are trained for 30 epochs instead of 100 to fit the compute budget. All models on a given dataset get the same number of epochs, so comparisons \emph{within} a dataset stay fair.
+
+\begin{table}[t]
+\centering\small
+\input{tables/datasets}
+\caption{The 18 MedMNIST v2 datasets, with official splits and the epochs used here. Task types follow \texttt{medmnist.INFO}.}
+\label{tab:datasets}
+\end{table}
+
+\subsection{Models}
+
+All four models come from \texttt{monai.networks}, except the U-Net, which is assembled from MONAI blocks (Section~\ref{sec:unet}). Every model is trained from scratch, because ImageNet weights exist only for some of the 2D models and not for 3D; mixing pretrained and from-scratch models would confound the comparison.
+
+\paragraph{Adapting the stems to 28\,px.} The ImageNet-style stems in ResNet and EfficientNet downsample the input by $4\times$ (or $2\times$) before the first stage. Combined with the later stages, that shrinks a $28$\,px input to $1\times1$ by the last stage. Following the MedMNIST baselines and the usual CIFAR practice, every CNN stem is replaced with a stride-1 $3\times3$ convolution, and the stem pooling is removed. The Vision Transformer uses $4\times4$ (or $4^3$) patches, which gives 49 tokens in 2D and 343 in 3D. It has hidden size 192, 6 layers, 3 heads, MLP width 768, a learned position embedding and a class token. MONAI's default $\tanh$ on the classification logits is removed. EfficientNet-B0 keeps MONAI's default BatchNorm momentum of 0.01, inherited from the TensorFlow original; the other three models use PyTorch's default of 0.1. Table~\ref{tab:models} lists the parameter counts.
+
+\begin{table}[t]
+\centering\small
+\input{tables/models}
+\caption{Models and their 28\,px adaptations. Parameter counts are for a single-channel input with two classes; the head size varies slightly per dataset.}
+\label{tab:models}
+\end{table}
+
+\subsection{A U-Net for classification}
+\label{sec:unet}
+
+U-Net is a segmentation architecture, so it needs a classification read-out. Our version has three downsampling levels made of MONAI \texttt{ResidualUnit}s (two conv--BN--PReLU subunits each, plus a residual projection) with 32, 64, 128 and 256 channels, so $28\to14\to7\to4$. The decoder upsamples each map by interpolating it to the size of its skip connection, which handles the odd $7\to4\to7$ sizes. It then concatenates the skip and applies another \texttt{ResidualUnit}. The full-resolution decoder output is globally average-pooled and fed to a linear layer. Through the skip connections, the head sees features from every scale, which is the reason to keep the decoder at all. The same class builds the 2D and 3D versions (Table~\ref{tab:unet}).
+
+\begin{table}[t]
+\centering\small
+\input{tables/unet}
+\caption{Layer-by-layer structure of the custom U-Net classifier (single-channel input, two classes). Outputs are channels $\times$ spatial size.}
+\label{tab:unet}
+\end{table}
+
+\subsection{Training and evaluation}
+
+Every model on every dataset uses one recipe, close to the MedMNIST v2 baselines~\citep{medmnistv2}:
+\begin{itemize}
+\item Adam with learning rate $10^{-3}$, and batch size 128 for 2D and 32 for 3D, as in the paper. OrganAMNIST's training set leaves a single image in the last batch; that batch is dropped, because BatchNorm cannot normalise one sample. The learning rate is multiplied by 0.1 at 50\% and at 75\% of training.
+\item bf16 autocast and no data augmentation. Flips would break the left/right anatomy in the organ and chest datasets.
+\item Cross-entropy loss, except binary cross-entropy for multi-label ChestMNIST. RetinaMNIST's ordinal labels are treated as five classes, as in the paper.
+\end{itemize}
+After every epoch the model is scored on the validation split, and the checkpoint with the best validation AUC is evaluated once on the test split. Both metrics come from MedMNIST's official \texttt{Evaluator}. AUC is the one-vs-rest mean for multi-class tasks and the per-label mean for ChestMNIST. ACC is top-1 accuracy, or the mean per-label accuracy at threshold 0.5 for ChestMNIST. Every model is trained twice on every dataset, with seeds 0 and 1, set with \texttt{monai.utils.set\_determinism}, which fixes the initialisation and data order. Tables give the mean of the two runs with the standard deviation in small type; ranks, figures and the numbers in the text use the means. With only two runs, the standard deviation is a rough guide to run-to-run spread, not a confidence interval. A seed-0-only version of this report is \texttt{report/report.pdf}.
+
+The recipe differs from the paper's baselines in three ways:
+\begin{itemize}
+\item The paper also reports 2.5D and ACS convolutions for 3D; this report uses plain 3D convolutions.
+\item The paper uses a scaling augmentation on AdrenalMNIST3D and VesselMNIST3D; this report uses no augmentation.
+\item The four largest datasets get 30 epochs here instead of 100.
+\end{itemize}
+Every run was trained on a single laptop GPU (NVIDIA RTX PRO 2000 Blackwell, 8\,GB).
+
+\section{Results}
+
+\subsection{Accuracy}
+\label{sec:acc}
+
+Table~\ref{tab:auc} gives the test AUC of every model on every dataset, averaged over the two seeds, and Figure~\ref{fig:rank} summarises it as average ranks. ResNet18 has the best mean AUC on 14 datasets, is second on two more (PathMNIST and NoduleMNIST3D) and is never last. The U-Net is best on PathMNIST, RetinaMNIST and NoduleMNIST3D and second on 11 datasets. EfficientNet-B0 wins only AdrenalMNIST3D, and the ViT wins none. On the 2D datasets ResNet18 (mean AUC 0.921) and the U-Net (0.917) are close, and the ViT (0.890) and EfficientNet-B0 (0.884) trail by 0.03--0.04. In 3D, ResNet18 (0.849) leads EfficientNet-B0 (0.816) and the U-Net (0.814) by about 0.03, and the ViT falls further behind (0.751).
+
+\begin{table}[t]
+\centering\small
+\input{tables/auc}
+\caption{Test AUC per dataset and model, mean $\pm$ standard deviation over seeds 0 and 1. Best mean per dataset in bold. The last row is the mean rank by test AUC over all 18 datasets (1 = best).}
+\label{tab:auc}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/rank}
+\caption{Average rank by test AUC, separately for the 12 2D and the 6 3D datasets (1 = best of four).}
+\label{fig:rank}
+\end{figure}
+
+Accuracy (Table~\ref{tab:acc}) mostly agrees with AUC on the 2D datasets, but it should be read with care. Checkpoints are selected by validation AUC, and AUC only measures how well a model ranks the samples, not whether its decision threshold is right. On the small 3D datasets the U-Net's best validation AUC usually came in the first epochs, when it still predicted mostly one class. On AdrenalMNIST3D its seed-0 checkpoint is from epoch 1 and has an accuracy of 0.232, far below the 0.768 of always predicting the majority class, while its seed-1 checkpoint (epoch 4) reaches 0.785; the mean of 0.508 reflects which epoch was picked more than what the model learned. On VesselMNIST3D (epochs 2 and 4) its accuracies of 0.885 and 0.785 are no better than the majority share of 0.887. The ViT's seed-0 accuracy of 0.730 on SynapseMNIST3D equals the 73\% majority share, and its seed-1 run is below it (0.648). On ChestMNIST, accuracy is the mean over 14 mostly negative labels, so every run scores 0.94--0.95 and the metric does not separate the models.
+
+\begin{table}[t]
+\centering\small
+\input{tables/acc}
+\caption{Test accuracy per dataset and model, mean $\pm$ standard deviation over seeds 0 and 1, at the checkpoint with the best validation AUC. Best mean per dataset in bold. The last row repeats the AUC rank from Table~\ref{tab:auc}.}
+\label{tab:acc}
+\end{table}
+
+\subsection{Seed-to-seed variation}
+\label{sec:seeds}
+
+The second seed changes the initialisation and the order of the training batches and nothing else. Across the 72 model--dataset pairs, test AUC moves by a median of 0.008 between the two runs, but the spread depends strongly on dataset size. On the eight 2D datasets with at least 10k training images, the median change is 0.003 and only one of 32 pairs moves by more than 0.02 (the largest by 0.027). On the four small 2D datasets (BreastMNIST, DermaMNIST, PneumoniaMNIST and RetinaMNIST, with 546--7,007 training images) the median is 0.013, and on the six 3D datasets it is 0.014, with 10 of 24 pairs moving by more than 0.02. The largest changes are all on small datasets: ResNet18 on SynapseMNIST3D goes from 0.763 to 0.888, EfficientNet-B0 on VesselMNIST3D from 0.810 to 0.919 and on BreastMNIST from 0.622 to 0.715, and the ViT on SynapseMNIST3D from 0.676 to 0.570. EfficientNet-B0 varies the most (median change 0.012, against 0.006--0.008 for the other three models).
+
+The best model on a dataset differs between the two seeds on 5 of the 18 datasets (PathMNIST, DermaMNIST, PneumoniaMNIST, BreastMNIST and OrganAMNIST), always between models whose means are within 0.03 of each other, so a single-seed winner on those datasets means little. The overall order is stable: by average rank, each seed on its own puts ResNet18 first (1.50 and 1.44), the U-Net second (1.94 and 2.22), EfficientNet-B0 third (2.89 and 2.78) and the ViT last (3.67 and 3.56).
+
+\subsection{Comparison with the paper}
+
+Table~\ref{tab:paper} compares our ResNet18, averaged over both seeds, with the paper's ResNet-18 at $28$\,px (ResNet-18 + 3D for the 3D datasets)~\citep{medmnistv2}. On 16 of the 18 datasets the AUCs agree within 0.02, against 13 with seed 0 alone. The seed-0 gaps on RetinaMNIST (+0.029), BreastMNIST ($-0.037$), VesselMNIST3D ($-0.023$) and SynapseMNIST3D ($-0.057$) shrink to 0.018 or less once the second run is added, so they were run-to-run variation rather than a difference in setup. Ours is 0.021 better on FractureMNIST3D. AdrenalMNIST3D is the one clear gap ($-0.062$), and both runs fall short (0.758 and 0.771). The paper trains AdrenalMNIST3D with a scaling augmentation that this report does not use, and its validation set has only 98 samples, which makes checkpoint selection noisy: in seed 0 our ResNet18 reaches 0.913 validation AUC but only 0.758 on the test set.
+
+\begin{table}[t]
+\centering\small
+\input{tables/paper}
+\caption{Our ResNet18 against the MedMNIST v2 paper's ResNet-18 ($28$\,px; ResNet-18 + 3D for 3D datasets)~\citep{medmnistv2}. $\Delta$ = ours $-$ paper.}
+\label{tab:paper}
+\end{table}
+
+\subsection{Learning dynamics}
+
+Figure~\ref{fig:curves} shows the validation AUC of every model, averaged over the two seeds. ResNet18 and the U-Net learn fastest: on average their best checkpoint comes at 36\% and 44\% of training in 2D, and the U-Net's at only 9\% in 3D. After that they overfit. On ChestMNIST, for example, the seed-0 ResNet18 peaks at 0.770 validation AUC in epoch 7, then drives its training loss from 0.15 to 0.0004 while validation AUC falls to 0.66. Selecting the best checkpoint makes this harmless for AUC.
+
+EfficientNet-B0 behaves differently. Its validation AUC stays below 0.6 for the first three epochs on 13 of the 18 datasets in both seeds, and on 8 (seed 0) and 5 (seed 1) datasets it falls back to chance at least once later in training, even while its training loss falls. Its best checkpoint comes late (71\% of training in 2D, 58\% in 3D), and on the four 30-epoch datasets it comes in one of the last two epochs in 7 of the 8 runs, so EfficientNet-B0 was usually still improving when training stopped. The discussion (Section~\ref{sec:disc}) explains the cause. The ViT learns steadily but plateaus lower, and on NoduleMNIST3D and VesselMNIST3D its validation AUC drifts down in the second half of training.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth]{figures/curves}
+\caption{Validation AUC per epoch for every dataset and model (mean of seeds 0 and 1). The learning rate drops by $10\times$ at 50\% and 75\% of training.}
+\label{fig:curves}
+\end{figure}
+
+\subsection{Cost}
+
+All 144 runs took 17.6 GPU hours (8.9 for seed 0, 8.7 for seed 1). Mean training time per run was 6.5 / 10.5 minutes for ResNet18 (2D / 3D), 4.5 / 6.4 for the U-Net, 4.8 / 2.5 for the ViT and 10.9 / 15.0 for EfficientNet-B0. EfficientNet-B0 is the slowest model despite having a third of ResNet18's parameters in 2D and a seventh in 3D, because its depthwise convolutions run at full $28$\,px resolution after the stride-1 stem. Figure~\ref{fig:params} sets accuracy against size: the U-Net nearly matches ResNet18's 2D accuracy with 2.4\,M instead of 11.2\,M parameters and about 70\% of its training time.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/params_auc}
+\caption{Mean test AUC against parameter count (median over datasets; the head size varies slightly). Left: 12 2D datasets. Right: 6 3D datasets.}
+\label{fig:params}
+\end{figure}
+
+\section{Discussion}
+\label{sec:disc}
+
+\paragraph{ResNet18 is the safe default.} With a stride-1 stem and no other changes, ResNet18 has the best mean AUC on 14 datasets, is second on two more and is never last, and over two seeds it reproduces the paper's baselines within 0.02 AUC on 16 datasets. Its one weak result is AdrenalMNIST3D, where it ranks third and is also furthest below the paper.
+
+\paragraph{The U-Net is a strong, small classifier.} Pooling the full-resolution decoder output gives the head features from every scale, and in 2D that comes within 0.004 mean AUC of ResNet18 at a fraction of the size. Its weakness shows in 3D: it overfits the small volumetric datasets within a few epochs, so its selected checkpoints are often very early and its accuracy at those checkpoints is poor (Section~\ref{sec:acc}).
+
+\paragraph{EfficientNet-B0 and MONAI's BatchNorm default.}
+MONAI's \texttt{EfficientNetBN} uses a BatchNorm momentum of 0.01, carried over from the TensorFlow original, where the other three models use PyTorch's 0.1. With 0.01 the running statistics that BatchNorm uses at evaluation time average over roughly the last 100 training steps, so they lag the weights. Early in training, and after any large weight update, the model evaluates with statistics that no longer fit, which explains the chance-level stretches in Figure~\ref{fig:curves}. A side experiment, not part of the 144 runs, retrained EfficientNet-B0 with momentum 0.1 and otherwise identical settings. On BreastMNIST, which has only 5 training steps per epoch, test AUC rose from 0.622 to 0.769 and the best epoch moved from 97 to 33. On DermaMNIST the final test AUC was unchanged (0.856 against 0.862), but validation AUC climbed from 0.70 to 0.86 over the first 8 epochs instead of staying at 0.44--0.58. On large datasets with hundreds of steps per epoch the lag does not matter (OrganAMNIST: 0.994). Anyone training MONAI's EfficientNet on a small dataset should check this setting. The default was kept here to report the model as MONAI ships it, so EfficientNet-B0's results on the small datasets understate what the architecture can do. It is also the model whose results vary most between seeds (Section~\ref{sec:seeds}).
+
+\paragraph{The ViT needs more than this recipe gives it.} The ViT is last on 14 of the 18 datasets and reaches second place only on DermaMNIST and RetinaMNIST. Its gap is largest on the small 3D datasets (FractureMNIST3D 0.598, SynapseMNIST3D 0.623) and on PathMNIST's accuracy (0.775). With around a thousand training volumes, no augmentation and no weight decay, a transformer has little to learn from. Its numbers are a lower bound, not a verdict on the architecture.
+
+\paragraph{Datasets.} BloodMNIST and the four organ datasets (three 2D views and OrganMNIST3D) are close to saturated: every model exceeds 0.95 AUC. PathMNIST shows the clearest distribution shift: validation AUC reaches 0.9999, but test AUC is 0.965--0.983, because the test images come from a different clinical centre than the training and validation images~\citep{medmnistv2}. The hardest datasets --- ChestMNIST, RetinaMNIST and FractureMNIST3D --- stay below 0.8 AUC for every model, and so does SynapseMNIST3D except for ResNet18, whose mean of 0.826 averages runs at 0.763 and 0.888.
+
+\section{Limitations}
+
+\begin{itemize}
+\item \textbf{One recipe for everyone.} No per-model tuning was done. Transformers in particular usually need warm-up, weight decay and augmentation, so the ViT numbers are a lower bound on what a tuned ViT could reach.
+\item \textbf{One resolution.} Everything is at $28$\,px. The paper shows that some datasets gain substantially at higher resolution, and the ranking of models may shift there.
+\item \textbf{Two seeds.} Two runs per model and dataset show how much results move between runs, but they are too few for significance tests. On the small datasets a single run can move by more than 0.1 AUC (Section~\ref{sec:seeds}), so gaps of a few hundredths there should still be read as ties.
+\item \textbf{Shortened training on large datasets.} The four datasets with more than 50k training images were trained for 30 epochs, not 100. EfficientNet-B0 was usually still improving on them when training stopped.
+\item \textbf{Checkpoint selection on small validation sets.} Picking the epoch with the best validation AUC is noisy when the validation set has fewer than 200 samples, and it can pick an early checkpoint whose accuracy is poor (Section~\ref{sec:acc}).
+\end{itemize}
+
+\section{Reproducibility}
+
+All code, per-run metrics and learning curves are in the repository. One folder per dataset under \texttt{projects/} holds the run outputs, and the shared code lives in \texttt{medmnist\_core/}. \texttt{uv run python run\_all.py --seeds 0 1} reproduces every run; finished runs are skipped. \texttt{uv run python report/make\_report.py --seeds 0 1} regenerates every table and figure in this report.
+
+\bibliographystyle{plainnat}
+\bibliography{../refs}
+
+\end{document}

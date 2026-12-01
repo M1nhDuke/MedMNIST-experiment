@@ -1,0 +1,12 @@
+{
+  "dataset": "vesselmnist3d",
+  "model": "resnet18",
+  "seed": 1,
+  "epochs": 100,
+  "params": 33141698,
+  "train_time_s": 726.9,
+  "best_epoch": 13,
+  "val_auc": 0.9671866594943518,
+  "test_auc": 0.9319818892776291,
+  "test_acc": 0.8900523560209425
+}

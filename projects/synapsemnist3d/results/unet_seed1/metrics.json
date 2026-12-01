@@ -1,0 +1,12 @@
+{
+  "dataset": "synapsemnist3d",
+  "model": "unet",
+  "seed": 1,
+  "epochs": 100,
+  "params": 7065360,
+  "train_time_s": 405.3,
+  "best_epoch": 10,
+  "val_auc": 0.7438630490956072,
+  "test_auc": 0.7206225680933852,
+  "test_acc": 0.7613636363636364
+}

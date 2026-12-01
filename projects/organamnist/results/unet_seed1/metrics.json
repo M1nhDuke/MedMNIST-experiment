@@ -1,0 +1,12 @@
+{
+  "dataset": "organamnist",
+  "model": "unet",
+  "seed": 1,
+  "epochs": 100,
+  "params": 2401785,
+  "train_time_s": 512.1,
+  "best_epoch": 98,
+  "val_auc": 0.9998947309296159,
+  "test_auc": 0.9961177377222608,
+  "test_acc": 0.9291258859264259
+}

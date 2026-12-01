@@ -1,0 +1,12 @@
+{
+  "dataset": "nodulemnist3d",
+  "model": "vit",
+  "seed": 1,
+  "epochs": 100,
+  "params": 2747330,
+  "train_time_s": 151.7,
+  "best_epoch": 38,
+  "val_auc": 0.8300425861401471,
+  "test_auc": 0.8068470528455285,
+  "test_acc": 0.8064516129032258
+}

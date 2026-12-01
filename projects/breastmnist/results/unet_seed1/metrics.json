@@ -1,0 +1,12 @@
+{
+  "dataset": "breastmnist",
+  "model": "unet",
+  "seed": 1,
+  "epochs": 100,
+  "params": 2401488,
+  "train_time_s": 9.2,
+  "best_epoch": 18,
+  "val_auc": 0.9243943191311612,
+  "test_auc": 0.8576649958228906,
+  "test_acc": 0.8461538461538461
+}

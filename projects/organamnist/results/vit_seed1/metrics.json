@@ -1,0 +1,12 @@
+{
+  "dataset": "organamnist",
+  "model": "vit",
+  "seed": 1,
+  "epochs": 100,
+  "params": 2683403,
+  "train_time_s": 590.8,
+  "best_epoch": 35,
+  "val_auc": 0.9993429435764102,
+  "test_auc": 0.9902541680847278,
+  "test_acc": 0.8831702103723703
+}

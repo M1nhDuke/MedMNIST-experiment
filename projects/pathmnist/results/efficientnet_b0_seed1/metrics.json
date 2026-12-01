@@ -1,0 +1,12 @@
+{
+  "dataset": "pathmnist",
+  "model": "efficientnet_b0",
+  "seed": 1,
+  "epochs": 30,
+  "params": 4019077,
+  "train_time_s": 862.7,
+  "best_epoch": 29,
+  "val_auc": 0.9994584887960224,
+  "test_auc": 0.9723013658054206,
+  "test_acc": 0.846100278551532
+}

@@ -1,0 +1,12 @@
+{
+  "dataset": "octmnist",
+  "model": "unet",
+  "seed": 1,
+  "epochs": 30,
+  "params": 2401554,
+  "train_time_s": 421.4,
+  "best_epoch": 20,
+  "val_auc": 0.9792030685170745,
+  "test_auc": 0.9402373333333334,
+  "test_acc": 0.73
+}

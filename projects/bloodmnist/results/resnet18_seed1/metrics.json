@@ -1,0 +1,12 @@
+{
+  "dataset": "bloodmnist",
+  "model": "resnet18",
+  "seed": 1,
+  "epochs": 100,
+  "params": 11173832,
+  "train_time_s": 261.7,
+  "best_epoch": 100,
+  "val_auc": 0.9981043564169058,
+  "test_auc": 0.9972640356005408,
+  "test_acc": 0.9514761765565624
+}
