@@ -1,0 +1,12 @@
+{
+  "dataset": "pathmnist",
+  "model": "unet",
+  "seed": 2,
+  "epochs": 30,
+  "params": 2402359,
+  "train_time_s": 393.5,
+  "best_epoch": 29,
+  "val_auc": 0.9996503878397713,
+  "test_auc": 0.9756054757739889,
+  "test_acc": 0.8988857938718663
+}

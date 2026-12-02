@@ -1,6 +1,6 @@
 # med-mnist-projects
 
-Four [MONAI](https://monai.io/) models are trained from scratch on all 18 [MedMNIST v2](https://medmnist.com/) datasets: 12 2D and 6 3D, at 28 px, with seeds 0 and 1. The models are ResNet18, EfficientNet-B0, a small ViT and a custom U-Net. Each dataset is a small project in its own folder under [`projects/`](projects). All of them share one core, [`medmnist_core/`](medmnist_core). A LaTeX report compares how each model behaves on each dataset, for seed 0 alone ([`report/report.pdf`](report/report.pdf)) and as the mean ± standard deviation of seeds 0 and 1 ([`report/seeds01/report.pdf`](report/seeds01/report.pdf)).
+Four [MONAI](https://monai.io/) models are trained from scratch on all 18 [MedMNIST v2](https://medmnist.com/) datasets: 12 2D and 6 3D, at 28 px, with seeds 0, 1 and 2. The models are ResNet18, EfficientNet-B0, a small ViT and a custom U-Net. Each dataset is a small project in its own folder under [`projects/`](projects). All of them share one core, [`medmnist_core/`](medmnist_core). A LaTeX report compares how each model behaves on each dataset, for seed 0 alone ([`report/report.pdf`](report/report.pdf)), and as the mean ± standard deviation over seeds 0 and 1 ([`report/seeds01/report.pdf`](report/seeds01/report.pdf)) or over seeds 0, 1 and 2 ([`report/seeds012/report.pdf`](report/seeds012/report.pdf)).
 
 ## Results
 
@@ -36,6 +36,7 @@ projects/<dataset>/   train.py (dataset flag + epoch count), README.md, results/
 medmnist_core/        models.py (the four models), train.py (data, training loop, evaluation)
 report/               report.tex, make_report.py, report.pdf (seed 0)
 report/seeds01/       report.tex, report.pdf (seeds 0 and 1)
+report/seeds012/      report.tex, report.pdf (seeds 0, 1 and 2)
 run_all.py            runs every project; resumes after an interruption
 run_next.py           runs only the next unfinished run, then stops
 results.csv           one row per finished run
@@ -56,6 +57,9 @@ uv run python report/make_report.py   # results.csv, tables, figures, READMEs
 uv run python run_all.py --seeds 1    # the 72 seed-1 runs
 uv run python report/make_report.py --seeds 0 1   # seeds 0+1 tables and figures in report/seeds01/
 (cd report/seeds01 && latexmk -pdf report.tex)
+uv run python run_all.py --seeds 2    # the 72 seed-2 runs
+uv run python report/make_report.py --seeds 0 1 2   # seeds 0+1+2 tables and figures in report/seeds012/
+(cd report/seeds012 && latexmk -pdf report.tex)
 ```
 
 To run a single dataset and model: `uv run python projects/pathmnist/train.py --models resnet18`. To work through the runs one at a time instead, `uv run python run_next.py` trains the next unfinished run and stops; run it again for the one after.

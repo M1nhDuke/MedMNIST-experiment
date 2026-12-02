@@ -1,0 +1,12 @@
+{
+  "dataset": "vesselmnist3d",
+  "model": "vit",
+  "seed": 2,
+  "epochs": 100,
+  "params": 2747330,
+  "train_time_s": 176.1,
+  "best_epoch": 32,
+  "val_auc": 0.826923076923077,
+  "test_auc": 0.7521780887699802,
+  "test_acc": 0.887434554973822
+}

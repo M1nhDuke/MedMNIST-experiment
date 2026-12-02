@@ -1,0 +1,12 @@
+{
+  "dataset": "synapsemnist3d",
+  "model": "vit",
+  "seed": 2,
+  "epochs": 100,
+  "params": 2747330,
+  "train_time_s": 164.1,
+  "best_epoch": 8,
+  "val_auc": 0.6277454780361756,
+  "test_auc": 0.6089698955560106,
+  "test_acc": 0.7329545454545454
+}

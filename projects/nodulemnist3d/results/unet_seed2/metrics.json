@@ -1,0 +1,12 @@
+{
+  "dataset": "nodulemnist3d",
+  "model": "unet",
+  "seed": 2,
+  "epochs": 100,
+  "params": 7065360,
+  "train_time_s": 387.2,
+  "best_epoch": 10,
+  "val_auc": 0.8723383662408053,
+  "test_auc": 0.897167174796748,
+  "test_acc": 0.8483870967741935
+}

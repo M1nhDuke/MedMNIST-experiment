@@ -218,10 +218,11 @@ def fig_params(agg):
     for ax, dim in zip(axes, ("2D", "3D")):
         sub = agg[agg.dataset.map(is3d) == (dim == "3D")].groupby("model").agg(auc=("auc", "mean"),
                                                                                params=("params", "median"))
+        close = sub.auc.reindex(["efficientnet_b0", "unet"])  # these two sit close in 3D: label the upper one above
         for m, r in sub.iterrows():
             ax.scatter(r.params / 1e6, r.auc, s=40, color=COLOR[m], marker=MARKER[m], edgecolor="white",
                        linewidth=1.5, zorder=3)
-            dy = {"efficientnet_b0": 4, "unet": -10}.get(m, -3)  # EfficientNet and U-Net sit close in 3D
+            dy = (4 if r.auc == close.max() else -10) if m in close.index else -3
             ax.annotate(NAME[m], (r.params / 1e6, r.auc), xytext=(6, dy), textcoords="offset points", color=INK)
         ax.set_xscale("log")
         ax.set_xticks([2, 3, 5, 10, 20, 30])

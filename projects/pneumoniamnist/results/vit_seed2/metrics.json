@@ -1,0 +1,12 @@
+{
+  "dataset": "pneumoniamnist",
+  "model": "vit",
+  "seed": 2,
+  "epochs": 100,
+  "params": 2681666,
+  "train_time_s": 75.4,
+  "best_epoch": 33,
+  "val_auc": 0.993087689231648,
+  "test_auc": 0.9370260793337717,
+  "test_acc": 0.8349358974358975
+}

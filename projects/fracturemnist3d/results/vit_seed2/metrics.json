@@ -1,0 +1,12 @@
+{
+  "dataset": "fracturemnist3d",
+  "model": "vit",
+  "seed": 2,
+  "epochs": 100,
+  "params": 2747523,
+  "train_time_s": 134.4,
+  "best_epoch": 24,
+  "val_auc": 0.6821176291388208,
+  "test_auc": 0.6062950474177777,
+  "test_acc": 0.475
+}

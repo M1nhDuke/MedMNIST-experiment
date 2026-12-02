@@ -1,0 +1,12 @@
+{
+  "dataset": "breastmnist",
+  "model": "vit",
+  "seed": 2,
+  "epochs": 100,
+  "params": 2681666,
+  "train_time_s": 10.9,
+  "best_epoch": 48,
+  "val_auc": 0.8312447786131997,
+  "test_auc": 0.7217000835421887,
+  "test_acc": 0.7435897435897436
+}

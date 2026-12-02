@@ -1,0 +1,12 @@
+{
+  "dataset": "bloodmnist",
+  "model": "unet",
+  "seed": 2,
+  "epochs": 100,
+  "params": 2402326,
+  "train_time_s": 178.2,
+  "best_epoch": 71,
+  "val_auc": 0.9976766337295668,
+  "test_auc": 0.9964491746015839,
+  "test_acc": 0.9482607424729611
+}

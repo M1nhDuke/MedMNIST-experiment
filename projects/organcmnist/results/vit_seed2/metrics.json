@@ -1,0 +1,12 @@
+{
+  "dataset": "organcmnist",
+  "model": "vit",
+  "seed": 2,
+  "epochs": 100,
+  "params": 2683403,
+  "train_time_s": 242.9,
+  "best_epoch": 58,
+  "val_auc": 0.9982406487553596,
+  "test_auc": 0.9883573489844512,
+  "test_acc": 0.8740262901655307
+}

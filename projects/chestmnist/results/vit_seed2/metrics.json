@@ -1,0 +1,12 @@
+{
+  "dataset": "chestmnist",
+  "model": "vit",
+  "seed": 2,
+  "epochs": 30,
+  "params": 2683982,
+  "train_time_s": 343.3,
+  "best_epoch": 28,
+  "val_auc": 0.6883315583289219,
+  "test_auc": 0.6751500932395741,
+  "test_acc": 0.9474466825021811
+}

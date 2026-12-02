@@ -1,0 +1,29 @@
+\begin{tabular}{lcccc}
+\toprule
+Dataset & ResNet18 & EfficientNet-B0 & ViT & U-Net (ours) \\
+\midrule
+PathMNIST & \textbf{0.905}\,{\scriptsize$\pm$0.006} & 0.834\,{\scriptsize$\pm$0.011} & 0.774\,{\scriptsize$\pm$0.006} & 0.884\,{\scriptsize$\pm$0.015} \\
+ChestMNIST & \textbf{0.947}\,{\scriptsize$\pm$0.001} & \textbf{0.947}\,{\scriptsize$\pm$0.000} & \textbf{0.947}\,{\scriptsize$\pm$0.000} & 0.944\,{\scriptsize$\pm$0.004} \\
+DermaMNIST & 0.735\,{\scriptsize$\pm$0.025} & 0.711\,{\scriptsize$\pm$0.006} & 0.729\,{\scriptsize$\pm$0.011} & \textbf{0.738}\,{\scriptsize$\pm$0.013} \\
+OCTMNIST & \textbf{0.758}\,{\scriptsize$\pm$0.007} & 0.701\,{\scriptsize$\pm$0.023} & 0.628\,{\scriptsize$\pm$0.006} & 0.745\,{\scriptsize$\pm$0.013} \\
+PneumoniaMNIST & 0.853\,{\scriptsize$\pm$0.015} & 0.842\,{\scriptsize$\pm$0.008} & 0.839\,{\scriptsize$\pm$0.020} & \textbf{0.858}\,{\scriptsize$\pm$0.029} \\
+RetinaMNIST & 0.476\,{\scriptsize$\pm$0.077} & 0.444\,{\scriptsize$\pm$0.016} & 0.508\,{\scriptsize$\pm$0.003} & \textbf{0.533}\,{\scriptsize$\pm$0.022} \\
+BreastMNIST & \textbf{0.844}\,{\scriptsize$\pm$0.010} & 0.731\,{\scriptsize$\pm$0.000} & 0.754\,{\scriptsize$\pm$0.024} & 0.825\,{\scriptsize$\pm$0.032} \\
+BloodMNIST & \textbf{0.955}\,{\scriptsize$\pm$0.003} & 0.937\,{\scriptsize$\pm$0.009} & 0.930\,{\scriptsize$\pm$0.003} & 0.949\,{\scriptsize$\pm$0.004} \\
+TissueMNIST & \textbf{0.676}\,{\scriptsize$\pm$0.004} & 0.611\,{\scriptsize$\pm$0.015} & 0.593\,{\scriptsize$\pm$0.021} & 0.637\,{\scriptsize$\pm$0.013} \\
+OrganAMNIST & \textbf{0.934}\,{\scriptsize$\pm$0.006} & 0.921\,{\scriptsize$\pm$0.001} & 0.877\,{\scriptsize$\pm$0.010} & 0.931\,{\scriptsize$\pm$0.002} \\
+OrganCMNIST & \textbf{0.910}\,{\scriptsize$\pm$0.005} & 0.885\,{\scriptsize$\pm$0.013} & 0.868\,{\scriptsize$\pm$0.006} & 0.907\,{\scriptsize$\pm$0.003} \\
+OrganSMNIST & \textbf{0.777}\,{\scriptsize$\pm$0.002} & 0.745\,{\scriptsize$\pm$0.016} & 0.719\,{\scriptsize$\pm$0.009} & 0.740\,{\scriptsize$\pm$0.019} \\
+\midrule
+OrganMNIST3D & \textbf{0.914}\,{\scriptsize$\pm$0.012} & 0.899\,{\scriptsize$\pm$0.026} & 0.790\,{\scriptsize$\pm$0.025} & 0.884\,{\scriptsize$\pm$0.034} \\
+NoduleMNIST3D & 0.812\,{\scriptsize$\pm$0.076} & 0.829\,{\scriptsize$\pm$0.035} & 0.832\,{\scriptsize$\pm$0.022} & \textbf{0.841}\,{\scriptsize$\pm$0.016} \\
+AdrenalMNIST3D & 0.664\,{\scriptsize$\pm$0.206} & \textbf{0.799}\,{\scriptsize$\pm$0.019} & 0.761\,{\scriptsize$\pm$0.034} & 0.595\,{\scriptsize$\pm$0.315} \\
+FractureMNIST3D & \textbf{0.533}\,{\scriptsize$\pm$0.060} & 0.479\,{\scriptsize$\pm$0.012} & 0.440\,{\scriptsize$\pm$0.030} & 0.376\,{\scriptsize$\pm$0.080} \\
+VesselMNIST3D & 0.904\,{\scriptsize$\pm$0.026} & \textbf{0.910}\,{\scriptsize$\pm$0.008} & 0.879\,{\scriptsize$\pm$0.011} & 0.660\,{\scriptsize$\pm$0.308} \\
+SynapseMNIST3D & \textbf{0.768}\,{\scriptsize$\pm$0.082} & 0.698\,{\scriptsize$\pm$0.072} & 0.704\,{\scriptsize$\pm$0.048} & 0.705\,{\scriptsize$\pm$0.101} \\
+\midrule
+Mean (2D) & \textbf{0.814} & 0.776 & 0.764 & 0.807 \\
+Mean (3D) & 0.766 & \textbf{0.769} & 0.734 & 0.677 \\
+Avg.\ rank (AUC) & \textbf{1.28} & 3.00 & 3.61 & 2.11 \\
+\bottomrule
+\end{tabular}

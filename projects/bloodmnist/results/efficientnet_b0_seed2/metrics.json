@@ -1,0 +1,12 @@
+{
+  "dataset": "bloodmnist",
+  "model": "efficientnet_b0",
+  "seed": 2,
+  "epochs": 100,
+  "params": 4017796,
+  "train_time_s": 394.7,
+  "best_epoch": 42,
+  "val_auc": 0.9956789712941544,
+  "test_auc": 0.9946532822410471,
+  "test_acc": 0.9301373867290266
+}
